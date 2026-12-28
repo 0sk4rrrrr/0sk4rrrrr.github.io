@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zapytania klientów (demo CRM)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.45 "Gabarito","Segoe UI",sans-serif;color:#17181c;background:#fff;padding:18px}
+:focus-visible{outline:3px solid #2867e0;outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#sum{font-size:18px}#sum b{color:#b3261e}
+button,select,input{font:inherit}
+.btn:hover{background:#34363d}.btn{background:#17181c;color:#fff;border:0;border-radius:6px;padding:10px 16px;font-weight:700;cursor:pointer}
+form{display:none;gap:10px;flex-wrap:wrap;align-items:end;padding:14px;background:#eef1f5;margin-bottom:16px}
+form.on{display:flex}label{display:grid;gap:4px;flex:1 1 150px}
+input{padding:9px;border:1px solid #7d828c;border-radius:5px;width:100%}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:14px;overflow-x:auto}
+h2{font-size:16px;padding-bottom:8px;border-bottom:3px solid;margin-bottom:10px;display:flex;justify-content:space-between}
+.c{border:1px solid #c5cad3;padding:11px;margin-bottom:10px;background:#fff}
+.c.late{border-color:#b3261e;background:#fdf0ee}
+.c strong{display:block}.c p{color:#4b505b}.late .d{color:#b3261e;font-weight:700}
+.c select{margin-top:8px;width:100%;padding:6px;border:1px solid #7d828c;border-radius:5px;background:#fff}
+.note{margin-top:12px;color:#4b505b}.swipe{display:none}
+@media(max-width:760px){.cols{grid-template-columns:repeat(4,78%);scroll-snap-type:x mandatory;padding-bottom:8px}.cols>div{scroll-snap-align:start}.swipe{display:inline}}
+</style>
+</head>
+<body>
+<div class="top"><div id="sum"></div><button class="btn" id="add">Dodaj zapytanie</button></div>
+<form id="f"><label>Kto pyta<input name="kto" required placeholder="Imię lub firma"></label><label>Czego potrzebuje<input name="co" required></label><label>Kiedy się odezwać<input name="d" type="date" required></label><button class="btn">Zapisz</button></form>
+<div class="cols" id="cols"></div>
+<p class="note"><span class="swipe">Przesuń w bok, żeby zobaczyć kolejne etapy. </span>Dane są zmyślone i zostają tylko w Twojej przeglądarce. Zmień etap na karcie albo dodaj własne zapytanie.</p>
+<script>
+const ETAPY=[['Nowe','#2867e0'],['Wycena wysłana','#8a4fd3'],['Rozmowy','#b36b00'],['Zamówione','#1f7a45']];
+const dzien=n=>{const d=new Date();d.setDate(d.getDate()+n);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const START=[['Pan Marek, tylko telefon','Regały do garażu',0,0],['Hurtownia Przykład','Zabudowa magazynu 400 m²',0,1],['Stolarnia Dąb (demo)','12 regałów paletowych',1,-3],['Nordic Sample ApS','Antresola, wycena w euro',1,2],['Auto-Test Serwis','Szafy warsztatowe',2,-1],['Piekarnia Wzór','Wózki i stoły robocze',3,14]].map(([kto,co,e,n])=>({kto,co,e,d:dzien(n)}));
+let L;try{L=JSON.parse(localStorage.getItem('crm-demo'))}catch{}
+L=Array.isArray(L)&&L.length?L:START;
+const zalegle=x=>x.e<3&&x.d<dzien(0);
+const el=(t,p={},...k)=>{const n=Object.assign(document.createElement(t),p);n.append(...k);return n};
+function rysuj(){
+  try{localStorage.setItem('crm-demo',JSON.stringify(L))}catch{}
+  const z=L.filter(zalegle).length;
+  const few=n=>new Intl.PluralRules('pl').select(n)==='few';
+  sum.replaceChildren(`${L.length} ${few(L.length)?'zapytania':'zapytań'}, `,el('b',{textContent:z?`${z} ${few(z)?'czekają':'czeka'} na telefon po terminie`:'nic nie zalega'}));
+  cols.replaceChildren(...ETAPY.map(([n,k],i)=>{
+    const w=L.filter(x=>x.e===i).sort((a,b)=>a.d<b.d?-1:1);
+    const h=el('h2',{},n,el('span',{textContent:w.length}));h.style.borderColor=k;
+    return el('div',{},h,...w.map(x=>{
+      const s=el('select',{ariaLabel:'Etap: '+x.kto},...ETAPY.map(([m],j)=>el('option',{value:j,textContent:m,selected:j===i})));
+      s.onchange=()=>{x.e=+s.value;rysuj();dopasuj()};
+      const kiedy=i===3?'Zamówienie przyjęte':(zalegle(x)?'Po terminie: ':'Kontakt: ')+x.d.split('-').reverse().join('.');
+      return el('div',{className:'c'+(zalegle(x)?' late':'')},el('strong',{textContent:x.kto}),el('p',{textContent:x.co}),el('div',{className:'d',textContent:kiedy}),s)}))}));
+}
+// w portfolio ramka rośnie razem z treścią
+const dopasuj=()=>{if(window.frameElement)frameElement.style.height=document.body.offsetHeight+2+'px'};
+addEventListener('resize',dopasuj);document.fonts.ready.then(dopasuj);
+const sum=document.getElementById('sum'),cols=document.getElementById('cols'),f=document.getElementById('f');
+add.onclick=()=>{f.classList.toggle('on');dopasuj();f.d.value=dzien(1);f.kto.focus()};
+f.onsubmit=e=>{e.preventDefault();L.push({kto:f.kto.value,co:f.co.value,d:f.d.value,e:0});f.reset();f.classList.remove('on');rysuj();dopasuj()};
+console.assert(zalegle({e:0,d:dzien(-1)})&&!zalegle({e:3,d:dzien(-1)})&&!zalegle({e:0,d:dzien(0)}));
+rysuj();dopasuj();
+</script>
+</body>
+</html>

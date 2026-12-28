@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sprawdź dostawę (demo)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:17px/1.4 "Gabarito","Segoe UI",sans-serif;color:#17181c;background:#fff;height:100vh;display:flex;flex-direction:column}
+form{display:flex;gap:8px;padding:16px 16px 10px}
+input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:2px solid #17181c;border-radius:6px}
+button{font:inherit;font-weight:700;padding:12px 20px;border:0;border-radius:6px;background:#17181c;color:#fff;cursor:pointer}
+button:hover{background:#34363d}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #2867e0;outline-offset:2px}
+.try{padding:0 16px 12px;display:flex;gap:2px 16px;flex-wrap:wrap}
+.try button{background:none;color:#17181c;padding:4px 0;font-weight:400;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9aa0ab}
+.try button:hover{text-decoration-color:#17181c}
+.try [aria-pressed=true]{font-weight:700;text-decoration-color:#17181c}
+#out{padding:14px 16px;background:#eef1f5;min-height:92px;display:flex;flex-direction:column;justify-content:center}
+#out strong{font-size:25px;line-height:1.15;letter-spacing:-.01em}
+#out.ok{background:#d5f0dd}#out.no{background:#fbdcd6}
+#map{flex:1;min-height:200px;background:#e9ebee}
+#map .leaflet-tile-pane{filter:grayscale(1) contrast(.9) brightness(1.06)}
+.leaflet-container{font:12px "Gabarito","Segoe UI",sans-serif!important}
+</style>
+</head>
+<body>
+<form id="f"><input id="q" aria-label="Adres dostawy" placeholder="Ulica i numer w Warszawie" autocomplete="off" required><button id="b">Sprawdź</button></form>
+<div class="try" id="try"></div>
+<div id="out" role="status"></div>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+// Strefy: promień od lokalu w km. Prawdziwe wdrożenie może użyć dowolnych wielokątów.
+const LOKAL=[52.2297,21.0122];
+const STREFY=[{km:3,cena:0,min:40,kolor:'#12824a'},{km:6,cena:8,min:60,kolor:'#2867e0'},{km:10,cena:15,min:100,kolor:'#8a4fd3'}];
+// Przykłady mają zapisane współrzędne (z OpenStreetMap), więc działają od razu i bez zapytań do serwera.
+const PRZYKLADY={'Nowy Świat 15':[52.2319993,21.0200097],'Grochowska 200':[52.2458576,21.0874263],'Puławska 300':[52.1470158,21.0170161],'Modlińska 310':[52.3439946,20.952057]};
+const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const strefa=d=>STREFY.find(s=>d<=s.km);
+console.assert(strefa(2).cena===0&&strefa(5).cena===8&&strefa(9.9).cena===15&&!strefa(10.1)&&Math.abs(km([52,21],[53,21])-111.2)<.2);
+const $=i=>document.getElementById(i),out=$('out'),q=$('q'),b=$('b'),spokoj=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let map,trasa,pin,kola=[],klatka;
+if(window.L){
+  map=L.map('map',{scrollWheelZoom:false,zoomSnap:.25}).setView(LOKAL,10.5);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:18}).addTo(map);
+  kola=[...STREFY].reverse().map(s=>Object.assign(L.circle(LOKAL,{radius:s.km*1000,color:s.kolor,interactive:false}).addTo(map),{s}));
+  trasa=L.polyline([],{color:'#17181c',weight:4,interactive:false}).addTo(map);
+  L.circleMarker(LOKAL,{radius:9,weight:4,color:'#17181c',fillColor:'#ffd23f',fillOpacity:1}).addTo(map).bindTooltip('Lokal (przykład)');
+}
+const pokaz=(t,reszta='',c='')=>{const s=document.createElement('strong');s.textContent=t;out.replaceChildren(s,reszta);out.className=c};
+function rysuj(p,s){
+  if(!map)return;
+  cancelAnimationFrame(klatka);pin&&pin.remove();
+  kola.forEach(k=>k.setStyle(k.s===s?{weight:4,opacity:1,fillOpacity:.22}:{weight:2,opacity:.45,fillOpacity:.04}));
+  map.fitBounds(L.latLngBounds([LOKAL,p]).pad(.45),{animate:false,maxZoom:13});
+  const kropka=()=>{pin=L.circleMarker(p,{radius:9,weight:4,color:'#fff',fillColor:s?s.kolor:'#b3261e',fillOpacity:1}).addTo(map)};
+  if(spokoj){trasa.setLatLngs([LOKAL,p]);return kropka()}
+  const t0=performance.now();
+  (function krok(t){const u=Math.min(1,Math.max(0,(t-t0)/900)),e=1-(1-u)**4;
+    trasa.setLatLngs([LOKAL,[LOKAL[0]+(p[0]-LOKAL[0])*e,LOKAL[1]+(p[1]-LOKAL[1])*e]]);
+    u<1?klatka=requestAnimationFrame(krok):kropka()})(t0);
+}
+function wynik(p,dokladny=true){
+  const d=km(LOKAL,p),s=strefa(d),ile=d.toFixed(1).replace('.',',')+' km w linii prostej';
+  rysuj(p,s);
+  const uwaga=dokladny?'':' Nie znam tego numeru, więc liczę od ulicy.';
+  s?pokaz(s.cena?`Dostawa ${s.cena} zł`:'Dostawa gratis',`Zamówienie od ${s.min} zł, ${ile}.${uwaga}`,'ok')
+   :pokaz('Tu jeszcze nie dowozimy',`To ${ile}, a dowozimy do 10 km. Zapraszamy po odbiór własny.${uwaga}`,'no');
+}
+async function sprawdz(){
+  const a=q.value.trim();if(!a)return;
+  document.querySelectorAll('.try button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===a));
+  if(PRZYKLADY[a])return wynik(PRZYKLADY[a]);
+  b.disabled=true;pokaz('Szukam adresu…');
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=pl&q='+encodeURIComponent(a+', Warszawa'));
+    if(!r.ok)throw 0;
+    const [w]=await r.json();
+    w&&w.address.road?wynik([+w.lat,+w.lon],!!w.address.house_number||!/\d/.test(a)):pokaz('Nie ma takiego adresu','Sprawdź nazwę ulicy i numer.','no');
+  }catch{pokaz('Mapa chwilowo nie odpowiada','Spróbuj za moment albo wybierz przykład.','no')}
+  finally{b.disabled=false}
+}
+$('f').onsubmit=e=>{e.preventDefault();sprawdz()};
+$('try').append(...Object.keys(PRZYKLADY).map(t=>Object.assign(document.createElement('button'),{type:'button',textContent:t,onclick(){q.value=t;sprawdz()}})));
+q.value='Grochowska 200';sprawdz();
+</script>
+</body>
+</html>
