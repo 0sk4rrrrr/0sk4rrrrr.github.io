@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zamówienie z maila: projekt z portfolio Oskara Rutkowskiego</title>
+<meta name="description" content="Treść maila zamienia się w tabelę z kodami i cenami. Działająca wersja pokazowa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--a:#5a2ca0}
+#m{height:340px;margin-top:8px;font:17px/1.6 "Gabarito","Segoe UI",sans-serif}
+#s{font-size:24px;font-weight:700;margin-bottom:12px}tfoot td{border:0;font-weight:700;font-size:21px}
+td:first-child{white-space:nowrap}.ops{font-size:16px;color:var(--soft);display:block}
+</style>
+</head>
+<body><main>
+<h1>Mail od klienta sam wpisuje się do tabeli</h1>
+<p>Koniec z przepisywaniem zamówień. Program znajduje produkty i ilości, a niepewne pozycje zostawia człowiekowi.</p>
+<div class="dwa"><div><label for="m">Treść maila</label><textarea id="m" spellcheck="false">Dzień dobry,
+proszę o wysyłkę:
+- 3x RM-200
+- 10 szt. kosz plastikowy 60 l
+- dwa wózki platformowe
+- rękawice robocze, 24 pary
+- regał magazynowy 1 szt.
+- 2 szt. drabina aluminiowa
+
+Adres dostawy: ul. Przykładowa 5, Łódź
+Pozdrawiam, Marek</textarea></div>
+<div><div id="s" role="status"></div><div class="scroll"><table><thead><tr><th>Kod</th><th>Produkt</th><th class="l">Ilość</th><th class="l">Wartość</th></tr></thead><tbody id="t"></tbody><tfoot id="r"></tfoot></table></div>
+<button class="btn" id="csv" style="margin-top:22px">Pobierz plik do Excela</button></div></div>
+<p class="uw" id="kat"></p>
+</main>
+<script src="demo.js"></script>
+<script>
+const KAT=[['RM-200','Regał magazynowy 200 cm',489],['RM-250','Regał magazynowy 250 cm',569],['KP-60','Kosz plastikowy 60 l',39],['WP-150','Wózek platformowy 150 kg',349],['ST-120','Stół roboczy 120 cm',799],['RR-01','Rękawice robocze, para',8]];
+$('kat').textContent='Przykładowy cennik: '+KAT.map(k=>`${k[0]} ${k[1]}`).join('; ')+'. W prawdziwym wdrożeniu dane trafiają prosto do Twojego programu.';
+const pro=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+const SL={jeden:1,jedna:1,jedno:1,dwa:2,dwie:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7,osiem:8,dziewiec:9,dziesiec:10};
+const slowa=t=>pro(t).match(/[a-z]{4,}|\d+/g)||[];
+function linia(l){
+  const p=pro(l);if(/@|\b(ul|al|tel)\.|\b(adres|nip|telefon|faktur)/.test(p))return null;
+  const kody=KAT.filter(k=>p.replace(/[\s-]/g,'').includes(k[0].toLowerCase().replace('-','')));
+  let bez=p;for(const k of KAT)bez=bez.replace(new RegExp(k[0].toLowerCase().replace('-','[\\s-]?'),'g'),' ');
+  const j=bez.match(/(\d+)\s*(?:x\b|szt|sztuk|par|kpl|op\b)/)||bez.match(/\bx\s*(\d+)/),w=bez.match(new RegExp('\\b('+Object.keys(SL).join('|')+')\\b'));
+  const g=bez.replace(/^[\s\-*•]+/,'').match(/(?:^|\s)(\d+)(?!\s*(?:cm|l\b|kg|mm|m\b))(?=\s|$|,)/);
+  const il=j?+j[1]:w?SL[w[1]]:g?+g[1]:0;
+  let traf=kody;
+  if(!traf.length){const s=slowa(bez),pkt=KAT.map(k=>{const c=slowa(k[1]).filter(a=>s.some(b=>/\d/.test(a)?a===b:a.slice(0,5)===b.slice(0,5)));return c.some(a=>!/\d/.test(a))?c.length:0}),mx=Math.max(...pkt);if(mx)traf=KAT.filter((_,i)=>pkt[i]===mx)}
+  if(!traf.length)return j||w?{l,uw:'nie ma w cenniku'}:null;
+  if(traf.length>1)return{l,il,uw:'który? '+traf.map(k=>k[0]).join(' czy ')};
+  return{l,k:traf[0],il,uw:il?'':'brak ilości'}}
+{const q=t=>{const r=linia(t);return r&&r.k?r.k[0]+r.il:r&&r.uw};console.assert(q('- 3x RM-200')==='RM-2003'&&q('10 szt. kosz plastikowy 60 l')==='KP-6010'&&q('dwa wózki platformowe')==='WP-1502'&&q('rękawice robocze, 24 pary')==='RR-0124'&&/czy/.test(q('regał magazynowy 1 szt.'))&&q('2 szt. drabina aluminiowa')==='nie ma w cenniku'&&q('Dzień dobry,')===null&&q('Adres: ul. Przykładowa 5')===null&&q('5 regałów magazynowych 250 cm')==='RM-2505')}
+let W=[];
+function rysuj(){W=$('m').value.split('\n').map(l=>l.trim()&&linia(l.trim())).filter(Boolean);const zle=W.filter(w=>w.uw).length,su=W.reduce((a,w)=>a+(w.k?w.k[2]*w.il:0),0);
+  $('s').textContent=W.length?`${lm(W.length-zle,'pozycja gotowa','pozycje gotowe','pozycji gotowych')}${zle?`, ${zle} do sprawdzenia`:''}`:'Nie widzę tu żadnych produktów';
+  $('t').replaceChildren(...W.map(w=>el('tr',{},el('td',{textContent:w.k?w.k[0]:'?'}),el('td',{},w.k?w.k[1]:w.l.replace(/^[-*•\s]+/,''),w.uw?el('span',{className:'zle',textContent:' '+w.uw}):''),el('td',{className:'l',textContent:w.il||''}),el('td',{className:'l',textContent:w.k&&w.il?zl(w.k[2]*w.il):''}))));
+  $('r').replaceChildren(el('tr',{},el('td',{colSpan:3,textContent:'Razem'}),el('td',{className:'l',textContent:zl(su)})));$('csv').disabled=!W.length}
+$('csv').onclick=()=>csv([['Kod','Produkt','Ilość','Cena','Uwagi'],...W.map(w=>[w.k?.[0]||'',w.k?.[1]||w.l,w.il||'',w.k?.[2]||'',w.uw||''])],'zamowienie.csv');
+$('m').oninput=rysuj;rysuj();
+</script>
+<script src="pasek.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu w telefonie: projekt z portfolio Oskara Rutkowskiego</title>
+<meta name="description" content="Menu restauracji w trzech językach z filtrem alergenów. Działająca wersja pokazowa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--a:#c23a22}
+.top{background:var(--a);color:#fff}.top>div{max-width:1040px;margin:auto;padding:44px 36px 34px}
+.top h1{font-size:clamp(50px,9vw,120px);line-height:.88}.top h1+p{font-size:20px;margin:16px 0 0;max-width:44ch;color:#fff}
+.bar{position:sticky;top:0;background:#fff;border-bottom:2px solid var(--ink);z-index:2}.bar>div{max-width:1040px;margin:auto;padding:12px 36px;display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+main{max-width:1040px;padding-top:12px;padding-bottom:120px}
+main h2{font-size:38px;color:var(--a);margin:38px 0 6px}
+.d{display:grid;grid-template-columns:1fr auto auto;gap:2px 22px;align-items:center;padding:17px 0;border-bottom:1px solid var(--line)}
+.d h3{font-size:25px;line-height:1.15}.d p{color:var(--soft);grid-column:1}.d small{grid-column:1;font-size:15px;color:var(--soft)}
+.d b{font-size:23px;grid-row:1/4;grid-column:2}.d .il{grid-row:1/4;grid-column:3;display:flex;align-items:center;gap:8px;font-weight:700}
+.il button{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:24px;line-height:1;cursor:pointer}.il button:hover{background:var(--ink);color:#fff}.il span{min-width:1.2em;text-align:center}
+#rach{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:16px 36px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 28px;font-size:20px}
+@media(max-width:600px){.top>div{padding:30px 20px 26px}.bar>div{padding:10px 20px}.chip{padding:8px 11px;font-size:16px}.d{gap:2px 12px}.d h3{font-size:21px}.il{flex-direction:column-reverse}#rach{padding:14px 20px;font-size:18px}}
+</style>
+</head>
+<body>
+<header class="top"><div><h1>Bistro Kminek</h1><p id="wst"></p></div></header>
+<div class="bar"><div><div class="r" id="jez"></div><div class="r" id="fil"></div></div></div>
+<main id="m"></main>
+<div id="rach" role="status" hidden></div>
+<script src="demo.js"></script>
+<script>
+const T={pl:{w:'Restauracja i dania są wymyślone. Zmień język, zaznacz, czego nie jesz, i dodaj dania.',k:['Przystawki','Dania główne','Desery'],f:['Bez mięsa i ryb','Bez glutenu','Bez mleka'],a:'Alergeny: ',n:'bez głównych alergenów',s:'Pokaż kelnerowi: ',z:'Nic nie pasuje do wybranych filtrów.',al:{g:'gluten',m:'mleko',j:'jaja',r:'ryby'}},
+en:{w:'The restaurant and dishes are made up. Change the language, tick what you avoid and add dishes.',k:['Starters','Mains','Desserts'],f:['No meat or fish','Gluten free','Dairy free'],a:'Allergens: ',n:'no main allergens',s:'Show the waiter: ',z:'Nothing matches these filters.',al:{g:'gluten',m:'milk',j:'eggs',r:'fish'}},
+uk:{w:'Ресторан і страви вигадані. Змініть мову, позначте, чого ви не їсте, і додайте страви.',k:['Закуски','Основні страви','Десерти'],f:['Без м’яса та риби','Без глютену','Без молока'],a:'Алергени: ',n:'без основних алергенів',s:'Покажіть офіціанту: ',z:'Немає страв за цими фільтрами.',al:{g:'глютен',m:'молоко',j:'яйця',r:'риба'}}};
+// kategoria, cena, alergeny, bez mięsa, [pl, en, uk], [opis pl, en, uk]
+const D=[[0,29,'g',1,['Tatar z buraka','Beetroot tartare','Тартар з буряка'],['kapary, szalotka, grzanka','capers, shallot, toast','каперси, шалот, грінка']],
+[0,27,'r',0,['Śledź w oleju','Herring in oil','Оселедець в олії'],['cebula, jabłko','onion, apple','цибуля, яблуко']],
+[1,36,'g',1,['Pierogi z kapustą i grzybami','Dumplings with cabbage and mushrooms','Вареники з капустою та грибами'],['smażona cebula','fried onion','смажена цибуля']],
+[1,44,'gmj',0,['Kotlet schabowy','Breaded pork cutlet','Свиняча відбивна в паніровці'],['ziemniaki, mizeria','potatoes, cucumber in cream','картопля, огірки зі сметаною']],
+[1,52,'mr',0,['Pstrąg z patelni','Pan-fried trout','Смажена форель'],['masło, koperek, ziemniaki','butter, dill, potatoes','масло, кріп, картопля']],
+[1,34,'',1,['Placki ziemniaczane z gulaszem z boczniaków','Potato pancakes with oyster mushroom stew','Деруни з рагу з гливи'],['papryka, natka','peppers, parsley','перець, петрушка']],
+[2,22,'gmj',1,['Szarlotka na ciepło','Warm apple pie','Теплий яблучний пиріг'],['lody waniliowe','vanilla ice cream','ванільне морозиво']],
+[2,18,'',1,['Sorbet z czarnej porzeczki','Blackcurrant sorbet','Сорбет із чорної смородини'],['świeża mięta','fresh mint','свіжа м’ята']]];
+const J=['pl','en','uk'];let j=0;const F=[0,0,0],il=D.map(()=>0);
+const pasuje=(d,f)=>(!f[0]||d[3])&&(!f[1]||!d[2].includes('g'))&&(!f[2]||!d[2].includes('m'));
+console.assert(D.filter(d=>pasuje(d,[1,1,1])).length===2);
+function rysuj(){const t=T[J[j]];document.documentElement.lang=J[j];$('wst').textContent=t.w;
+  $('fil').replaceChildren(...t.f.map((n,i)=>{const b=el('button',{type:'button',className:'chip',textContent:n,onclick(){F[i]^=1;rysuj();$('fil').children[i].focus()}});b.setAttribute('aria-pressed',!!F[i]);return b}));
+  const s=[];t.k.forEach((k,i)=>{const w=D.filter(d=>d[0]===i&&pasuje(d,F));if(w.length)s.push(el('h2',{textContent:k}),...w.map(d=>{const q=D.indexOf(d),z=x=>()=>{il[q]=Math.max(0,il[q]+x);rysuj()};
+    return el('div',{className:'d'},el('h3',{textContent:d[4][j]}),el('p',{textContent:d[5][j]}),el('small',{textContent:t.a+([...d[2]].map(a=>t.al[a]).join(', ')||t.n)}),el('b',{textContent:d[1]+' zł'}),el('div',{className:'il'},...(il[q]?[el('button',{textContent:'−',ariaLabel:'− '+d[4][j],onclick:z(-1)}),el('span',{textContent:il[q]})]:[]),el('button',{textContent:'+',ariaLabel:'+ '+d[4][j],onclick:z(1)})))}))});
+  $('m').replaceChildren(...(s.length?s:[el('p',{textContent:t.z,style:'padding:40px 0'})]));
+  const suma=D.reduce((a,d,i)=>a+d[1]*il[i],0);$('rach').hidden=!suma;
+  $('rach').replaceChildren(t.s+D.map((d,i)=>il[i]?`${il[i]} × ${d[4][0]}`:'').filter(Boolean).join(', '),el('b',{textContent:suma+' zł'}))}
+przyciski($('jez'),['Polski','English','Українська'],0,i=>{j=i;rysuj()});rysuj();
+</script>
+<script src="pasek.js"></script>
+</body>
+</html>

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oskar Rutkowski: strony i automatyzacje dla małych firm</title>
-<meta name="description" content="Strony, automatyzacje i porządek w danych dla małych firm. Pięć działających projektów, które możesz od razu wypróbować.">
+<meta name="description" content="Strony, automatyzacje i porządek w danych dla małych firm. Szesnaście projektów, które możesz od razu wypróbować.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:title" content="Wypróbuj moją pracę, zanim zapłacisz">
-<meta property="og:description" content="Strony, automatyzacje i porządek w danych dla małych firm. Pięć działających projektów.">
+<meta property="og:description" content="Strony, automatyzacje i porządek w danych dla małych firm. Szesnaście projektów do wypróbowania.">
 <meta property="og:image" content="https://0sk4rrrrr.github.io/img/podglad.png">
 <meta property="og:url" content="https://0sk4rrrrr.github.io/">
 <link rel="canonical" href="https://0sk4rrrrr.github.io/">
@@ -49,11 +49,17 @@ nav a{text-decoration-color:transparent;transition:text-decoration-color .2s}nav
 .hero iframe{height:min(660px,78vh);min-height:560px;border:4px solid var(--ink);border-radius:12px}
 .idx{display:flex;flex-wrap:wrap;gap:10px 40px;padding:24px 0 34px;border-top:2px solid var(--ink);list-style:none;font-weight:700;font-size:20px}
 
+.filtr{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+.filtr button{border:2px solid var(--line);background:#fff;border-radius:6px;padding:11px 18px;font-weight:700;cursor:pointer}.filtr button:hover{border-color:var(--ink)}.filtr [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.bib{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 26px}.bib li[hidden]{display:none}
+.bib a{text-decoration:none;display:block}.bib img{width:100%;aspect-ratio:3/2;object-fit:cover;border:1px solid var(--line);border-radius:8px;transition:border-color .2s,transform .35s cubic-bezier(.2,.8,.2,1)}.bib a:hover img{border-color:var(--ink);transform:translateY(-5px)}
+.bib h3{margin-top:16px;font-size:23px}.bib a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.bib p{font-size:17px;line-height:1.4;color:var(--soft);margin-top:4px}
+
 /* dane: przed i po, na całą szerokość */
 .head{display:grid;grid-template-columns:1.25fr 1fr;gap:24px 64px;align-items:end;margin-bottom:48px}
-.ba{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+.ba{background:#fff;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:3px solid var(--ink);border-radius:12px;overflow:hidden}
 .ba>div{padding:28px}
-.ba>div:first-child{background:var(--mist);border-right:3px solid var(--ink);display:flex;flex-direction:column}
+.ba>div:first-child{background:#f7f8fa;border-right:3px solid var(--ink);display:flex;flex-direction:column}
 .ba label,.ba h3{font-size:22px;font-weight:700;line-height:1.2}
 textarea{width:100%;font:16px/1.7 ui-monospace,Consolas,monospace;padding:16px;border:2px solid var(--ink);border-radius:6px;background:#fff;resize:vertical}
 .ba textarea{flex:1;min-height:270px;margin-block:14px 0}
@@ -80,20 +86,6 @@ tr.zle td:last-child{color:#a81f17;font-weight:700}
 .shots .d{border-radius:12px 12px 0 0;width:100%}
 .shots .m{position:absolute;right:0;bottom:-40px;width:23%;border:8px solid var(--ink);border-radius:32px}
 
-.sms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px 96px;align-items:start}
-.sms p{margin:22px 0 32px}
-.sms label{font-weight:700}
-.sms textarea{height:160px;margin-block:10px 0}
-.phone{border:9px solid var(--ink);border-radius:44px;padding:30px 20px 34px;background:#fff;min-height:520px}
-.phone h3{font-size:19px;text-align:center;padding-bottom:16px}
-#wyn{display:grid;gap:12px}
-#wyn div{background:var(--mist);padding:14px 17px;border-radius:18px 18px 18px 5px;font-size:18px;line-height:1.4}
-#wyn div.zle{background:#fbdcd6;border-radius:10px}
-#wyn b{display:block;font-size:16px}
-
-.print{padding-bottom:0;overflow:hidden}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;height:clamp(300px,37vw,540px)}
-.cards img{border:1px solid var(--line);background:#fff;width:100%}
 
 .how{background:var(--ink);color:#fff}
 .how ol{list-style:none;padding:0;counter-reset:k;display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-block:64px 88px}
@@ -126,16 +118,15 @@ footer b{color:#fff}
 
 @media(max-width:960px){
 body{font-size:18px}.w{padding-inline:22px}section{padding-block:80px}
-.hero .g,.head,.side,.sms,.end form{grid-template-columns:minmax(0,1fr);gap:32px}.hero .g{padding-block:12px 36px;gap:40px}
+.hero .g,.head,.side,.end form{grid-template-columns:minmax(0,1fr);gap:32px}.hero .g{padding-block:12px 36px;gap:40px}
 .hero p{font-size:20px;margin-block:22px 26px}.hero iframe{height:600px;min-height:0}
 nav{gap:20px;padding-block:18px}nav .hide{display:none}
 .idx{gap:6px 24px;font-size:18px}
 .ba{grid-template-columns:minmax(0,1fr)}.ba>div{padding:20px}.ba>div:first-child{border-right:0;border-bottom:3px solid var(--ink)}
-.head{margin-bottom:32px}.side p,.sms p{margin-top:16px}.sms p{margin-bottom:22px}
+.head{margin-bottom:32px}.bib{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}.bib h3{font-size:19px;margin-top:10px}.bib p{font-size:16px}.filtr{gap:8px;margin-bottom:26px}.filtr button{padding:9px 13px}.side p{margin-top:16px}
 .shots{padding:0;height:430px}.shots a{display:none}.shots .m{position:static;width:min(300px,82%);margin:auto}
-.cards{grid-template-columns:1fr 1fr;gap:16px;height:62vw}.cards img:last-child{display:none}
 .how ol,.how dl{grid-template-columns:1fr 1fr;gap:32px 24px}.how ol{margin-block:40px 56px}.how li::before{font-size:64px}
-.end h2{margin-bottom:36px}.phone{min-height:0}}
+.end h2{margin-bottom:36px}}
 @media(max-width:600px){.how ol,.how dl{grid-template-columns:1fr}.go .btn{width:100%;text-align:center}
 #dane{font-size:16px}#dane thead{display:none}#dane tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}#dane td{display:block;border:0;padding:1px 0;white-space:normal}#dane td:first-child{font-weight:700}#dane td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -143,7 +134,7 @@ nav{gap:20px;padding-block:18px}nav .hide{display:none}
 </head>
 <body>
 <header class="hero"><div class="w">
-<nav aria-label="Główna"><a href="#">Oskar Rutkowski</a><a class="hide" href="#dane-demo">Projekty</a><a class="hide" href="#jak">Jak pracuję</a><a href="#kontakt">Ceny i kontakt</a></nav>
+<nav aria-label="Główna"><a href="#">Oskar Rutkowski</a><a class="hide" href="#biblioteka">Projekty</a><a class="hide" href="#jak">Jak pracuję</a><a href="#kontakt">Ceny i kontakt</a></nav>
 <div class="g">
 <div>
 <h1>Wypróbuj moją pracę, zanim zapłacisz</h1>
@@ -152,11 +143,34 @@ nav{gap:20px;padding-block:18px}nav .hide{display:none}
 </div>
 <div><iframe src="dostawa.html" title="Działający kalkulator dostawy dla restauracji"></iframe></div>
 </div>
-<ul class="idx"><li><a href="#dane-demo">Porządek w danych</a></li><li><a href="#crm-demo">Prosty CRM</a></li><li><a href="#strona">Strona firmy</a></li><li><a href="#sms">SMS-y o wizytach</a></li><li><a href="#druk">Materiały do druku</a></li></ul>
+<ul class="idx"><li><a href="?branza=gastro#biblioteka" data-b="gastro">Gastronomia</a></li><li><a href="?branza=uslugi#biblioteka" data-b="uslugi">Usługi</a></li><li><a href="?branza=sklep#biblioteka" data-b="sklep">Sklep i hurt</a></li><li><a href="?branza=biuro#biblioteka" data-b="biuro">Biuro</a></li><li><a href="?branza=sport#biblioteka" data-b="sport">Sport i szkoła</a></li><li><a href="?branza=reklama#biblioteka" data-b="reklama">Reklama</a></li></ul>
 </div></header>
 
 <main>
-<section id="dane-demo"><div class="w">
+<section id="biblioteka"><div class="w">
+<div class="head"><h2>16 projektów do wypróbowania</h2>
+<p>Wybierz branżę i otwórz to, co przyda się u&nbsp;Ciebie. Każdy projekt mogę przerobić pod Twoją firmę. To moje projekty własne, a&nbsp;firmy i&nbsp;dane w&nbsp;nich są wymyślone.</p></div>
+<div class="filtr" id="filtr" role="group" aria-label="Branża"><button type="button" data-b="">Wszystkie</button><button type="button" data-b="gastro">Gastronomia</button><button type="button" data-b="uslugi">Usługi</button><button type="button" data-b="sklep">Sklep i hurt</button><button type="button" data-b="biuro">Biuro</button><button type="button" data-b="sport">Sport i szkoła</button><button type="button" data-b="reklama">Reklama</button></div>
+<ul class="bib" id="bib">
+<li data-id="dostawa" data-dla="gastro sklep"><a href="dostawa.html"><img src="img/m/dostawa.webp" width="720" height="480" alt="" loading="lazy"><h3>Kalkulator dostawy</h3></a><p>Adres na mapie i cena dowozu.</p></li>
+<li data-id="rezerwacje" data-dla="uslugi sport"><a href="rezerwacje.html"><img src="img/m/rezerwacje.webp" width="720" height="480" alt="" loading="lazy"><h3>Rezerwacja wizyt</h3></a><p>Klient widzi tylko wolne godziny.</p></li>
+<li data-id="sprzedaz" data-dla="sklep biuro gastro"><a href="sprzedaz.html"><img src="img/m/sprzedaz.webp" width="720" height="480" alt="" loading="lazy"><h3>Raport sprzedaży</h3></a><p>Plik ze sklepu zamienia się w wykres i wniosek.</p></li>
+<li data-id="wycena" data-dla="uslugi"><a href="wycena.html"><img src="img/m/wycena.webp" width="720" height="480" alt="" loading="lazy"><h3>Wycena na wymiar</h3></a><p>Suwaki, rysunek szafy i cena.</p></li>
+<li data-id="menu" data-dla="gastro"><a href="menu.html"><img src="img/m/menu.webp" width="720" height="480" alt="" loading="lazy"><h3>Menu w telefonie</h3></a><p>Trzy języki i filtr alergenów.</p></li>
+<li data-id="grafika-meczowa" data-dla="sport reklama"><a href="grafika-meczowa.html"><img src="img/m/grafika-meczowa.webp" width="720" height="480" alt="" loading="lazy"><h3>Grafika meczowa</h3></a><p>Wynik w barwach klubu, gotowy do wrzucenia.</p></li>
+<li data-id="platnosci" data-dla="biuro uslugi"><a href="platnosci.html"><img src="img/m/platnosci.webp" width="720" height="480" alt="" loading="lazy"><h3>Kto nie zapłacił</h3></a><p>Faktury zestawione z przelewami.</p></li>
+<li data-id="sklep" data-dla="sklep"><a href="sklep.html"><img src="img/m/sklep.webp" width="720" height="480" alt="" loading="lazy"><h3>Mały sklep</h3></a><p>Filtr, koszyk i próg darmowej dostawy.</p></li>
+<li data-id="lazienki" data-dla="uslugi reklama"><a href="lazienki.html"><img src="img/m/lazienki.webp" width="720" height="480" alt="" loading="lazy"><h3>Strona firmy</h3></a><p>Gość sam układa płytki na ścianie.</p></li>
+<li data-id="zamowienia" data-dla="sklep biuro"><a href="zamowienia.html"><img src="img/m/zamowienia.webp" width="720" height="480" alt="" loading="lazy"><h3>Zamówienie z maila</h3></a><p>Treść maila trafia do tabeli z cenami.</p></li>
+<li data-id="wzory" data-dla="reklama sklep"><a href="wzory.html"><img src="img/m/wzory.webp" width="720" height="480" alt="" loading="lazy"><h3>Wzory do druku</h3></a><p>Podkładki, opakowania, tapety.</p></li>
+<li data-id="crm" data-dla="biuro uslugi sklep"><a href="crm.html"><img src="img/m/crm.webp" width="720" height="480" alt="" loading="lazy"><h3>Prosty CRM</h3></a><p>Widać, do kogo trzeba zadzwonić.</p></li>
+<li data-id="seo" data-dla="reklama uslugi sklep"><a href="seo.html"><img src="img/m/seo.webp" width="720" height="480" alt="" loading="lazy"><h3>Podgląd w Google</h3></a><p>Sprawdza tytuł i opis strony.</p></li>
+<li data-id="sms" data-dla="uslugi sport"><a href="sms.html"><img src="img/m/sms.webp" width="720" height="480" alt="" loading="lazy"><h3>SMS-y o wizytach</h3></a><p>Przypomnienia i błędne numery.</p></li>
+<li data-id="dane" data-dla="biuro"><a href="#dane-demo"><img src="img/m/dane.webp" width="720" height="480" alt="" loading="lazy"><h3>Porządek w kontaktach</h3></a><p>Powtórki znikają, błędy są oznaczone.</p></li>
+<li data-id="karty" data-dla="sport reklama"><a href="karty-pracy.pdf"><img src="img/m/karty.webp" width="720" height="480" alt="" loading="lazy"><h3>Karty pracy</h3></a><p>Trzy strony A4 dla dzieci, plik PDF.</p></li>
+</ul></div></section>
+
+<section class="mist" id="dane-demo"><div class="w">
 <div class="head"><h2>Bałagan w kontaktach znika w sekundę</h2>
 <p>Lista zbierana przez lata ma powtórki, różne zapisy telefonów i błędne adresy. Program ją porządkuje, a wątpliwe wpisy oznacza do sprawdzenia. Wklej własne albo zmień przykład.</p></div>
 <div class="ba">
@@ -174,7 +188,7 @@ ANNA NOWAK; 600100300; anna@example.com</textarea></div>
 <p class="own">Projekt własny, dane wymyślone. Lista zostaje w Twojej przeglądarce.</p>
 </div></section>
 
-<section class="mist" id="crm-demo"><div class="w side">
+<section id="crm-demo"><div class="w side">
 <div><h2>Wiesz, do kogo dziś zadzwonić</h2>
 <p>Prosty CRM dla kilku osób zamiast karteczek i pamięci. Zaległe telefony świecą na czerwono.</p>
 <p>Zmień etap na karcie albo dodaj zapytanie i zobacz, co się stanie.</p>
@@ -187,24 +201,6 @@ ANNA NOWAK; 600100300; anna@example.com</textarea></div>
 <div><p>Projekt dla ekipy od remontów łazienek. Gość wybiera kolor i układ płytek, potem prosi o wycenę. Marka jest wymyślona, strona działa.</p>
 <a class="btn" href="lazienki.html">Otwórz stronę łazienek</a></div></div>
 <div class="shots"><a href="lazienki.html" tabindex="-1" aria-hidden="true"><img class="d" src="img/strona.png" width="1440" height="820" alt="" loading="lazy"></a><img class="m" src="img/strona-tel.png" width="390" height="800" alt="Strona łazienek na telefonie" loading="lazy"></div>
-</div></section>
-
-<section id="sms"><div class="w sms">
-<div><h2>Klient dostaje SMS dzień przed wizytą</h2>
-<p>Skrypt bierze listę wizyt i układa wiadomości na jutro. Gdy numer jest błędny, od razu to widać. Zmień listę i patrz na telefon.</p>
-<label for="lista">Imię, telefon, godzina</label>
-<textarea id="lista" spellcheck="false">Anna, 600 100 200, 9:00
-Piotr, 600 100 300, 10:30
-Ewa, 600 100, 12:00</textarea>
-<p class="own">Projekt własny. Z tej strony nic się nie wysyła.</p></div>
-<div class="phone"><h3>Do wysłania dziś</h3><div id="wyn" aria-live="polite"></div></div>
-</div></section>
-
-<section class="mist print" id="druk"><div class="w">
-<div class="head"><h2>Karty pracy gotowe do druku</h2>
-<div><p>Szlaczki, liczenie i labirynt dla dzieci od 4 lat do trzeciej klasy. Program sprawdza, czy z labiryntu da się wyjść. Projekt własny.</p>
-<p style="margin-top:14px"><a href="karty-pracy.pdf"><b>Otwórz PDF, 3 strony A4</b></a></p></div></div>
-<div class="cards"><img src="img/karta1.png" alt="Karta pracy: szlaczki ze zwierzętami" loading="lazy"><img src="img/karta2.png" alt="Karta pracy: liczenie na łące" loading="lazy"><img src="img/karta3.png" alt="Karta pracy: labirynt ze ślimakiem" loading="lazy"></div>
 </div></section>
 
 <section class="how" id="jak"><div class="w">
@@ -280,16 +276,19 @@ $('csv').onclick=()=>{
   const u=URL.createObjectURL(new Blob([t],{type:'text/csv'}));el('a',{href:u,download:'kontakty.csv'}).click();setTimeout(()=>URL.revokeObjectURL(u),1e3)};
 $('surowe').oninput=pokazDane;pokazDane();
 
-// 2. SMS-y
-const uloz=()=>$('wyn').replaceChildren(...$('lista').value.split('\n').filter(l=>l.trim()).map(l=>{
-  const [imie='',t='',godz='']=l.split(',').map(s=>s.trim()),n=numer(t),ok=n&&/^([01]?\d|2[0-3]):[0-5]\d$/.test(godz);
-  return el('div',{className:ok?'':'zle'},el('b',{textContent:ok?`${imie}, ${ladny(n)}`:'Do poprawy: '+(imie||l)}),ok?`Dzień dobry, przypominamy o wizycie jutro o ${godz}.`:n?'Sprawdź godzinę wizyty.':'Numer telefonu jest niepełny.')}));
-$('lista').oninput=uloz;uloz();
+// 2. biblioteka: filtr po branży, także z adresu ?branza=
+const PAR=new URLSearchParams(location.search),bib=[...document.querySelectorAll('#bib li')];
+function branza(b,ruch=true){const zmien=()=>{bib.forEach(l=>l.hidden=b&&!l.dataset.dla.split(' ').includes(b));document.querySelectorAll('#filtr button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b))};
+  ruch&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches?document.startViewTransition(zmien):zmien()}
+document.querySelectorAll('#filtr button').forEach(x=>x.onclick=()=>branza(x.dataset.b));
+document.querySelectorAll('.idx a').forEach(x=>x.onclick=e=>{e.preventDefault();branza(x.dataset.b,false);$('biblioteka').scrollIntoView()});
+branza(document.querySelector(`#filtr [data-b="${CSS.escape(PAR.get('branza')||'')}"]`)?.dataset.b||'',false);
+const wybrany=bib.find(l=>l.dataset.id===PAR.get('projekt'))?.querySelector('h3').textContent;
 
 // 3. wycena i gotowa wiadomość
 const CENY=[['Poprawki na istniejącej stronie','250','np. błędy, szybkość, nowe treści'],['Jedna strona z ofertą i formularzem','800','zwykle 10 do 14 dni'],['Strona firmy lub sklep z podstronami','2800','zwykle około 30 dni, w etapach'],['Automatyzacja jednego zadania','500','np. przypomnienia, raport, przepisywanie danych'],['CRM lub połączenie kilku systemów','1500','pierwszy etap zwykle 14 dni'],['Lista lub tabela do uporządkowania','350','zwykle około 7 dni']];
 $('opcje').append(...CENY.map(([n,c,o],i)=>el('label',{className:'opt'},el('input',{type:'radio',name:'co',value:i,checked:i===3}),n,el('b',{textContent:`od ${c} zł`}),el('small',{textContent:o}))));
-const tresc=()=>{const [n]=CENY[document.querySelector('[name=co]:checked').value],o=$('opis').value.trim();return`Cześć Oskar, piszę ze strony z portfolio.\nChodzi o: ${n[0].toLowerCase()+n.slice(1)}.\n${o||'Opis: (napisz tu dwa zdania)'}\nProszę o wycenę i termin.`.replace('cRM','CRM')};
+const tresc=()=>{const [n]=CENY[document.querySelector('[name=co]:checked').value],o=$('opis').value.trim();return`Cześć Oskar, piszę ze strony z portfolio.${wybrany?`\nPodoba mi się projekt: ${wybrany}.`:''}\nChodzi o: ${n[0].toLowerCase()+n.slice(1)}.\n${o||'Opis: (napisz tu dwa zdania)'}\nProszę o wycenę i termin.`.replace('cRM','CRM')};
 const odswiez=()=>{$('msg').textContent=tresc();$('stan').textContent=''};
 $('zap').oninput=odswiez;odswiez();
 $('zap').onsubmit=async e=>{e.preventDefault();

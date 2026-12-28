@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raport sprzedaży: projekt z portfolio Oskara Rutkowskiego</title>
+<meta name="description" content="Plik ze sprzedażą zamienia się w wykres, ranking i wniosek. Działająca wersja pokazowa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--a:#17181c}
+.kpi{display:flex;flex-wrap:wrap;gap:20px 64px;margin-bottom:40px}.kpi b{display:block;font-size:clamp(36px,4.4vw,56px);line-height:1.05;letter-spacing:-.02em}
+#wn{font-size:clamp(22px,2.3vw,30px);line-height:1.3;max-width:44ch;font-weight:700;margin-bottom:36px;text-wrap:balance}
+.dwa{grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-bottom:44px}
+#w{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}#w g:focus-visible{outline:none}#w g:focus-visible .s,#w g:hover .s{fill:#17499f}
+#dym{position:fixed;background:var(--ink);color:#fff;padding:9px 13px;border-radius:6px;font-size:16px;line-height:1.35;pointer-events:none;white-space:pre-line;z-index:3}
+td .bel{display:block;height:8px;background:#2867e0;border-radius:0 4px 4px 0;margin-top:6px}
+details{border-top:2px solid var(--ink);padding-top:18px}summary{font-weight:700;cursor:pointer;font-size:20px}details textarea{height:200px;margin:14px 0}
+</style>
+</head>
+<body><main>
+<h1>Z pliku ze sklepu w gotowy raport</h1>
+<p>Wgrywasz listę sprzedaży, a dostajesz liczby, wykres i jeden wniosek po ludzku.</p>
+<div id="wn" role="status"></div><div class="kpi" id="kpi"></div>
+<div class="dwa"><div><h2>Sprzedaż w miesiącach</h2><svg id="w" viewBox="0 0 700 330" role="group" aria-label="Wykres słupkowy sprzedaży w miesiącach"></svg></div>
+<div><h2>Co zarabia najwięcej</h2><div class="scroll"><table><thead><tr><th>Produkt</th><th class="l">Sztuki</th><th class="l">Sprzedaż</th></tr></thead><tbody id="t"></tbody></table></div></div></div>
+<details class="nie"><summary>Wklej własne dane</summary><textarea id="d" spellcheck="false" aria-label="Dane sprzedaży"></textarea>
+<div class="r"><label class="btn line" style="cursor:pointer">Wczytaj plik CSV<input id="plik" type="file" accept=".csv,.txt" hidden></label><button class="btn" id="prz">Wróć do przykładu</button><span id="bl" class="zle"></span></div></details>
+<p class="uw">Dane są przykładowe. Kolumny: data, produkt, sztuki, cena. Plik zostaje w Twojej przeglądarce.</p>
+</main><div id="dym" hidden></div>
+<script src="demo.js"></script>
+<script>
+const kw=n=>zl(Math.round(n));
+function czytaj(t){const w=[];let zle=0;for(const l of t.split(/\r?\n/)){if(!l.trim())continue;const p=l.split(/[;\t]/).map(s=>s.trim().replace(/^"|"$/g,''));
+  let d=p[0]||'';const m=d.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(m)d=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  const s=liczba(p[2]),c=liczba(p[3]);if(!/^\d{4}-(0[1-9]|1[0-2])-\d\d$/.test(d)||!p[1]||isNaN(s)||isNaN(c)){if(w.length||/^\d/.test(l))zle++;continue}w.push({m:d.slice(0,7),n:p[1],s,v:s*c})}return{w,zle}}
+const grupuj=(w,k)=>{const o={};for(const r of w){const x=o[r[k]]??={n:r[k],s:0,v:0};x.s+=r.s;x.v+=r.v}return Object.values(o)};
+{const r=czytaj('data;produkt;sztuki;cena\n2026-01-05;A;2;10,50\n6.1.2026;A;1;10\nzle;B;1;1');console.assert(r.w.length===2&&r.zle===1&&grupuj(r.w,'m')[0].v===31)}
+// przykład: pół roku, pięć produktów, stały wzór zamiast losowania
+const PRZ=['data;produkt;sztuki;cena'];{const P=[['Kawa ziarnista 1 kg',79,14],['Herbata sypana',32,18],['Kubek ceramiczny',45,9],['Młynek ręczny',189,3],['Filtry papierowe',19,16]];
+for(let m=5;m>=0;m--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1-m);P.forEach(([n,c,b],i)=>{for(const x of[4,17]){d.setDate(x+i);PRZ.push(`${iso(d)};${n};${Math.round(b*(1+(5-m)*(i===0?.13:i===2?-.07:.03))+((m*7+i*5+x)%5)-2)};${c}`)}})}}
+const mies=(m,o)=>new Date(m+'-02').toLocaleDateString('pl',o);
+function rysuj(){const {w,zle}=czytaj($('d').value);$('bl').textContent=zle?`Pominięte wiersze: ${zle}`:'';
+  if(!w.length){$('wn').textContent='Brak danych do pokazania. Sprawdź kolejność kolumn.';for(const i of['kpi','w','t'])$(i).replaceChildren();return}
+  const M=grupuj(w,'m').sort((a,b)=>a.n<b.n?-1:1),P=grupuj(w,'n').sort((a,b)=>b.v-a.v),suma=M.reduce((a,x)=>a+x.v,0),naj=M.reduce((a,x)=>x.v>a.v?x:a);
+  const o=M.at(-1),pp=M.at(-2),zm=pp?Math.round((o.v/pp.v-1)*100):0;
+  $('wn').textContent=(pp?`${mies(o.n,{month:'long'}).replace(/^./,c=>c.toUpperCase())}: sprzedaż ${zm>0?`większa o ${zm}%`:zm<0?`mniejsza o ${-zm}%`:'taka sama'} niż miesiąc wcześniej. `:'')+`Najwięcej przynosi ${P[0].n} (${Math.round(P[0].v/suma*100)}% całości).`;
+  $('kpi').replaceChildren(...[[kw(suma),'sprzedaż razem'],[kw(suma/M.length),'średnio na miesiąc'],[mies(naj.n,{month:'long'}),'najlepszy miesiąc']].map(([a,b])=>el('div',{},el('b',{textContent:a}),b)));
+  const max=Math.max(...M.map(x=>x.v))*1.12,W=$('w').clientWidth<520?400:700,k=(W-60)/M.length,b=Math.min(72,k*.56),H=250;
+  $('w').setAttribute('viewBox',`0 0 ${W} 330`);$('w').innerHTML=M.map((x,i)=>{const h=Math.max(2,x.v/max*H),X=30+i*k+(k-b)/2,Y=275-h,r=Math.min(4,h);
+    return`<g tabindex="0" role="img" data-i="${i}"><rect x="${30+i*k}" y="20" width="${k}" height="290" fill="transparent"/><path class="s" fill="#2867e0" d="M${X} 275V${Y+r}q0-${r} ${r}-${r}h${b-2*r}q${r} 0 ${r} ${r}V275Z"/>${x===naj||i===M.length-1?`<text x="${X+b/2}" y="${Y-10}" text-anchor="middle" font-size="17" font-weight="700">${kw(x.v)}</text>`:''}<text x="${X+b/2}" y="300" text-anchor="middle" font-size="16" fill="#4b505b">${mies(x.n,{month:'short'})}</text></g>`}).join('')+`<path d="M30 275.5H${W-30}" stroke="#17181c" stroke-width="1.5"/>`;
+  $('w').querySelectorAll('g').forEach(g=>{const x=M[g.dataset.i],t=`${mies(x.n,{month:'long',year:'numeric'})}\n${kw(x.v)}, ${x.s} szt.`;g.setAttribute('aria-label',t);
+    const p=e=>{const r=g.querySelector('.s').getBoundingClientRect();$('dym').hidden=false;$('dym').textContent=t;const q=$('dym').getBoundingClientRect();$('dym').style.left=Math.max(8,Math.min(innerWidth-q.width-8,r.x+r.width/2-q.width/2))+'px';$('dym').style.top=Math.max(8,r.y-q.height-8)+'px'},u=()=>$('dym').hidden=true;
+    g.onpointerenter=g.onfocus=p;g.onpointerleave=g.onblur=u});
+  $('t').replaceChildren(...P.slice(0,8).map(x=>{const s=el('span',{className:'bel'});s.style.width=x.v/P[0].v*100+'%';return el('tr',{},el('td',{},x.n,s),el('td',{className:'l',textContent:x.s}),el('td',{className:'l',textContent:kw(x.v)}))}))}
+$('d').oninput=rysuj;addEventListener('resize',rysuj);($('prz').onclick=()=>{$('d').value=PRZ.join('\n');rysuj()})();
+$('plik').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1250').decode(b)}$('d').value=t;rysuj();e.target.value=''};
+</script>
+<script src="pasek.js"></script>
+</body>
+</html>

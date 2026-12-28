@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kto jeszcze nie zapłacił: projekt z portfolio Oskara Rutkowskiego</title>
+<meta name="description" content="Porównuje faktury z przelewami i pisze przypomnienie. Działająca wersja pokazowa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--a:#1f3fa8}
+.we{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:40px}.we textarea{height:176px;margin-top:8px}
+#bil{display:flex;flex-wrap:wrap;gap:8px 44px;align-items:baseline;margin-bottom:18px}#bil b{font-size:clamp(34px,4.2vw,54px);letter-spacing:-.02em;line-height:1.1}
+td{white-space:nowrap}td .btn{padding:8px 14px;font-size:16px}
+#list{background:var(--mist);border-radius:10px;padding:22px 24px;margin-top:26px}#list p{white-space:pre-line;margin:8px 0 16px;max-width:60ch}
+@media(max-width:860px){.we{grid-template-columns:1fr}}
+@media(max-width:640px){thead{display:none}tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:12px 0}td{border:0;padding:1px 0;white-space:normal}td:nth-child(2){grid-row:1;font-weight:700}td:nth-child(3){grid-row:1;font-weight:700}td:nth-child(1){grid-row:2}td:nth-child(4){grid-row:2}td:nth-child(5),td:nth-child(6){grid-column:1/-1;text-align:left}td:empty{display:none}td .btn{margin-top:8px}}
+</style>
+</head>
+<body><main>
+<h1>Kto jeszcze nie zapłacił?</h1>
+<p>Wklejasz faktury i wyciąg z banku. Program łączy wpłaty z fakturami i pokazuje, komu się przypomnieć.</p>
+<div class="we"><div><label for="f">Faktury: numer; klient; kwota; termin</label><textarea id="f" spellcheck="false"></textarea></div>
+<div><label for="b">Wpłaty z banku: data; od kogo i tytuł; kwota</label><textarea id="b" spellcheck="false"></textarea></div></div>
+<div id="bil" role="status"></div>
+<div class="scroll"><table><thead><tr><th>Faktura</th><th>Klient</th><th class="l">Kwota</th><th>Termin</th><th>Stan</th><th></th></tr></thead><tbody id="t"></tbody></table></div>
+<div id="list" hidden></div><p id="obce" class="uw"></p>
+<p class="uw" style="margin-top:10px">Firmy i kwoty są wymyślone. Dane zostają w Twojej przeglądarce. Program łączy wpłatę po numerze faktury, a bez numeru po nazwie i kwocie.</p>
+</main>
+<script src="demo.js"></script>
+<script>
+const n=x=>iso(dni(x)),gr=x=>Math.round(x*100);
+$('f').value=`FV 41/12; Hurtownia Przykład; 1 230,00; ${n(-21)}\nFV 42/12; Studio Wzór; 861,00; ${n(-12)}\nFV 43/12; Piekarnia Test; 2 460,00; ${n(-5)}\nFV 44/12; Auto Demo; 615,50; ${n(6)}`;
+$('b').value=`${n(-20)}; Hurtownia Przykład, za fakturę 41/12; 1 230,00\n${n(-4)}; PIEKARNIA TEST zaliczka FV43/12; 1 000,00\n${n(-2)}; Jan Kowalski zwrot; 45,00`;
+const pro=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+function licz(ft,bt,dzis){
+  const F=ft.split('\n').map(l=>l.split(';').map(s=>s.trim())).filter(p=>p.length>=4&&!isNaN(liczba(p[2]))&&/^\d{4}-\d\d-\d\d$/.test(p[3])).map(([nr,k,kw,t])=>({nr,k,kw:gr(liczba(kw)),t,wp:0}));
+  const B=bt.split('\n').map(l=>l.split(';').map(s=>s.trim())).filter(p=>p.length>=3&&!isNaN(liczba(p[2]))).map(p=>({t:p[1],kw:gr(liczba(p[2]))}));
+  const obce=[],num=f=>(f.nr.match(/\d[\d/.-]*/)||[''])[0];
+  // najpierw wpłaty z numerem faktury, potem po nazwie i dokładnej kwocie
+  const reszta=B.filter(b=>{const f=F.find(f=>num(f)&&new RegExp('(^|[^\\d/])'+num(f).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\d/])').test(b.t));if(f)f.wp+=b.kw;return!f});
+  for(const b of reszta){const f=F.find(f=>!f.wp&&f.kw===b.kw&&pro(b.t).includes(pro(f.k)));f?f.wp+=b.kw:obce.push(b)}
+  for(const f of F){f.br=Math.max(0,f.kw-f.wp);f.st=!f.br?'ok':f.t<dzis?'zle':''}
+  return{F,obce}}
+{const r=licz('FV 1/12;A;100;2026-01-01\nFV 11/12;Żółw;50;2026-01-01\nFV 3;C;10;2026-09-09','x;za 11/12;50\nx;a;100\nx;c;3','2026-02-01');console.assert(r.F[0].st==='ok'&&r.F[1].st==='ok'&&r.F[2].br===1000&&r.obce.length===1)}
+function rysuj(){const {F,obce}=licz($('f').value,$('b').value,iso()),z=F.filter(f=>f.st==='zle');$('list').hidden=true;
+  $('bil').replaceChildren(...(F.length?[el('b',{textContent:zl(z.reduce((a,f)=>a+f.br,0)/100)}),z.length?`po terminie, ${lm(z.length,'faktura','faktury','faktur')}`:'po terminie, wszystko w porządku']:['Wklej faktury w podanej kolejności kolumn.']));
+  $('t').replaceChildren(...F.map(f=>el('tr',{},...[f.nr,f.k].map(t=>el('td',{textContent:t})),el('td',{className:'l',textContent:zl(f.kw/100)}),el('td',{textContent:plDate(f.t)}),el('td',{className:f.st,textContent:!f.br?(f.wp>f.kw?`nadpłata ${zl((f.wp-f.kw)/100)}`:'zapłacona'):(f.st?'po terminie':'czeka')+(f.wp?`, brakuje ${zl(f.br/100)}`:'')}),el('td',{className:'l'},f.st==='zle'?el('button',{className:'btn',textContent:'Napisz przypomnienie',onclick(){list(f)}}):''))));
+  $('obce').textContent=obce.length?'Wpłaty bez faktury: '+obce.map(b=>`${b.t} (${zl(b.kw/100)})`).join(', '):''}
+function list(f){const t=`Dzień dobry,\nprzypominam o fakturze ${f.nr}. Termin minął ${plDate(f.t)}, a do zapłaty ${f.wp?'zostało':'jest'} ${zl(f.br/100)}.\nJeśli przelew już wyszedł, proszę zignorować tę wiadomość.\nPozdrawiam`;
+  const s=el('span',{role:'status'});$('list').hidden=false;$('list').replaceChildren(el('h2',{textContent:'Wiadomość do: '+f.k}),el('p',{textContent:t}),el('div',{className:'r'},el('button',{className:'btn',textContent:'Skopiuj',async onclick(){try{await navigator.clipboard.writeText(t);s.textContent='Skopiowane'}catch{getSelection().selectAllChildren($('list').querySelector('p'));s.textContent='Zaznaczone, użyj Ctrl+C'}}}),s));$('list').scrollIntoView({block:'nearest'})}
+$('f').oninput=$('b').oninput=rysuj;rysuj();
+</script>
+<script src="pasek.js"></script>
+</body>
+</html>

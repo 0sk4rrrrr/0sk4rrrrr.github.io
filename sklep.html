@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mały sklep: projekt z portfolio Oskara Rutkowskiego</title>
+<meta name="description" content="Sklep z filtrem, koszykiem i progiem darmowej dostawy. Działająca wersja pokazowa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--a:#2f4b3c}
+main{max-width:1360px}
+.gl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 30px;align-items:center;margin-bottom:26px}.gl select{width:auto}
+.uk{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:36px;align-items:start}
+.pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:30px 22px}
+.pr svg{width:100%;height:auto;display:block;border-radius:8px}.pr h3{font-size:21px;line-height:1.2;margin-top:12px}.pr .r{justify-content:space-between;margin-top:6px}.pr .btn{padding:10px 16px;font-size:16px}
+aside{background:var(--mist);border-radius:10px;padding:24px;position:sticky;top:16px}
+aside li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}aside ul{list-style:none;padding:0;margin:8px 0 16px}
+.q{display:flex;gap:8px;align-items:center}.q button{width:34px;height:34px;border:2px solid var(--ink);background:#fff;border-radius:6px;font-weight:700;cursor:pointer;line-height:1}
+.pg{height:12px;border-radius:6px;background:#d2d8e0;overflow:hidden;margin:8px 0 18px}.pg i{display:block;height:100%;background:var(--a);transition:width .35s}
+.su{display:flex;justify-content:space-between;font-size:24px;font-weight:700;margin-bottom:14px}
+@media(max-width:980px){.uk{grid-template-columns:minmax(0,1fr)}aside{position:static}}@media(max-width:520px){.pr{grid-template-columns:1fr 1fr;gap:24px 14px}.pr .btn{width:100%}}
+</style>
+</head>
+<body><main>
+<h1>Sklep, w którym widać, ile brakuje do darmowej dostawy</h1>
+<p>Filtr, sortowanie i koszyk, który pamięta wybór. Dodaj coś i zobacz pasek dostawy.</p>
+<div class="gl"><div class="r" id="fil"></div><label class="r">Kolejność<select id="so"><option value="0">polecane</option><option value="1">od najtańszych</option><option value="2">od najdroższych</option></select></label></div>
+<div class="uk"><div class="pr" id="pr"></div><aside aria-label="Koszyk"><h2>Koszyk</h2><div id="ko" aria-live="polite"></div></aside></div>
+<p class="uw">Ceramika, ceny i sklep są wymyślone. Ta strona niczego nie sprzedaje.</p>
+</main>
+<script src="demo.js"></script>
+<script>
+const P=[['Kubek poranny','kubek',59,'#c9583b','#f6d9c9'],['Wazon wysoki','wazon',189,'#2f5d8a','#d3e2ef'],['Miska na zupę','miska',74,'#4d7a5c','#d8e6db'],['Talerz obiadowy','talerz',68,'#d9a02b','#f8ebc8'],['Kubek duży','kubek',72,'#35506b','#dde4ec'],['Wazon kulisty','wazon',149,'#b9566f','#f5dbe2'],['Miska do sałaty','miska',129,'#8a5a3c','#ecdfd3'],['Talerz deserowy','talerz',49,'#5b6f9e','#dfe4f1']];
+const TYP=['Wszystko','Kubki','Miski','Talerze','Wazony'],KT=['','kubek','miska','talerz','wazon'],PROG=200,DOST=16;
+const ks=(t,c,i)=>({kubek:`<path d="M212 118h26a30 30 0 0 1 0 74h-30" fill="none" stroke="${c}" stroke-width="15"/><path d="M84 ${i?74:92}h132l-9 138q-2 16-18 16h-78q-16 0-18-16Z" fill="${c}"/><path d="M84 ${i?74:92}h132l-2.6 40q-64 16-127 0Z" fill="#fff" opacity=".82"/>`,
+miska:`<path d="M52 122h196q-4 104-72 118v10h-52v-10q-68-14-72-118Z" fill="${c}"/><path d="M52 122h196q-1 16-4 30-94 22-188 0-3-14-4-30Z" fill="#fff" opacity=".82"/>`,
+talerz:`<circle cx="150" cy="158" r="104" fill="${c}"/><circle cx="150" cy="158" r="91" fill="#fff" opacity=".85"/><circle cx="150" cy="158" r="62" fill="none" stroke="${c}" stroke-width="4"/>`,
+wazon:i===5?`<path d="M128 62h44v36q58 18 58 76 0 72-80 72t-80-72q0-58 58-76Z" fill="${c}"/><path d="M128 62h44v36q22 7 37 20-58 22-117 0 15-13 36-20Z" fill="#fff" opacity=".82"/>`:`<path d="M122 40h56q-6 48 14 88 24 54-8 120h-68q-32-66-8-120 20-40 14-88Z" fill="${c}"/><path d="M122 40h56q-3 26 1 50-29 9-58 0 4-24 1-50Z" fill="#fff" opacity=".82"/>`}[t]);
+let k={};try{k=JSON.parse(localStorage.getItem('sklep-demo'))||{}}catch{}
+let f=0;const suma=k=>P.reduce((a,p,i)=>a+p[2]*(k[i]|0),0),razem=s=>s&&s<PROG?s+DOST:s;
+console.assert(razem(0)===0&&razem(199)===215&&razem(200)===200);
+const zmien=(i,x)=>{k[i]=Math.max(0,(k[i]|0)+x);try{localStorage.setItem('sklep-demo',JSON.stringify(k))}catch{}kosz()};
+function lista(){const s=+$('so').value,w=P.map((p,i)=>[p,i]).filter(([p])=>!f||p[1]===KT[f]);if(s)w.sort((a,b)=>(a[0][2]-b[0][2])*(s===1?1:-1));
+  $('pr').replaceChildren(...w.map(([p,i])=>{const d=el('div');d.innerHTML=`<svg viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" fill="${p[4]}"/><ellipse cx="150" cy="${p[1]==='talerz'?270:249}" rx="92" ry="9" fill="#17181c" opacity=".13"/>${ks(p[1],p[3],i)}</svg>`;
+    d.append(el('h3',{textContent:p[0]}),el('div',{className:'r'},el('b',{textContent:zl(p[2])}),el('button',{className:'btn',textContent:'Do koszyka',ariaLabel:'Do koszyka: '+p[0],onclick(){zmien(i,1)}})));return d}))}
+function kosz(){const s=suma(k),b=PROG-s;if(!s)return $('ko').replaceChildren(el('p',{textContent:'Pusto. Dodaj pierwszy produkt.',style:'margin-top:10px'}));
+  const pas=el('i');pas.style.width=Math.min(100,s/PROG*100)+'%';
+  $('ko').replaceChildren(el('ul',{},...P.map((p,i)=>k[i]?el('li',{},p[0],el('b',{textContent:zl(p[2]*k[i])}),el('span',{className:'q'},el('button',{textContent:'−',ariaLabel:'Mniej: '+p[0],onclick(){zmien(i,-1)}}),k[i],el('button',{textContent:'+',ariaLabel:'Więcej: '+p[0],onclick(){zmien(i,1)}}))):'').filter(Boolean)),
+    el('b',{textContent:b>0?`Brakuje ${zl(b)} do darmowej dostawy`:'Dostawa gratis'}),el('div',{className:'pg'},pas),el('div',{className:'su'},el('span',{textContent:b>0?`Z dostawą (${DOST} zł)`:'Razem'}),el('span',{textContent:zl(razem(s))})),
+    el('button',{className:'btn',textContent:'Zamawiam',onclick(e){e.target.after(el('p',{textContent:'Tu zaczyna się płatność. W wersji pokazowej kończymy na koszyku.',style:'margin-top:12px'}));e.target.disabled=true}}))}
+przyciski($('fil'),TYP,0,i=>{f=i;lista()});$('so').onchange=lista;lista();kosz();
+</script>
+<script src="pasek.js"></script>
+</body>
+</html>

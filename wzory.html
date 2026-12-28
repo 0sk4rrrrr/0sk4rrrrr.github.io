@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wzory do druku: projekt z portfolio Oskara Rutkowskiego</title>
+<meta name="description" content="Generator wzorów na podkładki, opakowania i tapety. Działająca wersja pokazowa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--a:#17181c}
+.dwa{grid-template-columns:minmax(0,320px) minmax(0,1fr)}.f{display:grid;gap:24px}
+#pod svg{display:block;width:100%;height:auto;max-height:72vh;border-radius:18px;box-shadow:0 18px 40px -18px #17181c80}
+#pal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pal button{height:44px;border:2px solid #0002;border-radius:6px;cursor:pointer;background:var(--c)}#pal [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body><main>
+<h1>Nowy wzór co kliknięcie</h1>
+<p>Wzory na podkładki, opakowania i tapety. Wybierz styl i kolory, losuj, aż któryś zaskoczy, potem pobierz plik do druku.</p>
+<div class="dwa"><div class="f"><div class="p"><b>Styl</b><div class="r" id="st"></div></div><div class="p"><b>Kolory</b><div id="pal"></div></div><div class="p"><b>Format</b><div class="r" id="fo"></div></div>
+<label>Gęstość<input type="range" id="ge" min="0" max="10" value="5"></label>
+<div class="r"><button class="btn" id="los">Losuj wzór</button><button class="btn line" id="svg">Pobierz SVG</button><button class="btn line" id="png">Pobierz PNG</button></div></div><div class="wynik" id="pod"></div></div>
+<p class="uw">SVG można powiększyć do dowolnego rozmiaru bez utraty jakości. PNG ma 3600 pikseli szerokości.</p>
+</main>
+<script src="demo.js"></script>
+<script>
+const PAL=[['Noc',['#101a3a','#ff6b4a','#ffd23f','#3f7cff','#f4f6ff']],['Las',['#12372a','#7fb069','#e6aa3a','#d3e4c5','#2f6b4f']],['Owoce',['#5a1236','#ff5d73','#ffb35c','#ffe3dc','#b3245a']],['Lód',['#e8f1f8','#2b6cb0','#8cc3e8','#123a5e','#ffffff']],['Glina',['#f1e4dc','#b5452c','#2f4858','#e39b5d','#7c9a92']],['Kontrast',['#17181c','#ffffff','#ffd23f','#8b909c','#ffffff']]],FO=[['Podkładka 90 × 40',1800,800],['Kwadrat',1200,1200],['Plakat',1000,1400]],ST=['Poziomice','Łuki','Plastry','Fale'];
+let s=0,p=0,f=0,z=11;
+const rnd=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+{const a=rnd(5),b=rnd(5);console.assert(a()===b()&&a()!==rnd(6)())}
+function wzor(){
+  const [,W,H]=FO[f],K=PAL[p][1],r=rnd(z*977+s*13),g=+$('ge').value,w=a=>a[Math.floor(r()*a.length)];let o=`<rect width="${W}" height="${H}" fill="${K[0]}"/>`;
+  if(s===0){ // poziomice: suma kilku „gór”, izolinie metodą maszerujących kwadratów
+    const G=[...Array(9)].map(()=>[r()*W,r()*H,140+r()*330,.4+r()*.9*(r()<.25?-1:1)]),h=(x,y)=>G.reduce((a,[X,Y,q,m])=>a+m*Math.exp(-((x-X)**2+(y-Y)**2)/(2*q*q)),0),q=16,n=9+g*2,kx=Math.ceil(W/q),ky=Math.ceil(H/q),A=[];
+    for(let y=0;y<=ky;y++){A[y]=[];for(let x=0;x<=kx;x++)A[y][x]=h(x*q,y*q)}
+    const mn=Math.min(...A.flat()),mx=Math.max(...A.flat());
+    for(let i=1;i<=n;i++){const L=mn+(mx-mn)*i/(n+1);let d='';for(let y=0;y<ky;y++)for(let x=0;x<kx;x++){const a=A[y][x],b=A[y][x+1],c=A[y+1][x+1],e=A[y+1][x],P=[],t=(u,v)=>(L-u)/(v-u),F=v=>v.toFixed(1);
+      if(a<L!==b<L)P.push(F((x+t(a,b))*q)+' '+F(y*q));if(b<L!==c<L)P.push(F((x+1)*q)+' '+F((y+t(b,c))*q));if(e<L!==c<L)P.push(F((x+t(e,c))*q)+' '+F((y+1)*q));if(a<L!==e<L)P.push(F(x*q)+' '+F((y+t(a,e))*q));
+      for(let j=0;j+1<P.length;j+=2)d+=`M${P[j]}L${P[j+1]}`}
+      o+=`<path d="${d}" fill="none" stroke="${K[1+i%4]}" stroke-width="${i%4===0?7:3.5}" stroke-linecap="round"/>`}}
+  if(s===1){const q=[400,200,100][g<3?0:g<8?1:2]; // łuki w kwadratach
+    for(let y=0;y<H;y+=q)for(let x=0;x<W;x+=q){const c=[...K].sort(()=>r()-.5),k=Math.floor(r()*4);o+=`<g transform="translate(${x+q/2} ${y+q/2}) rotate(${k*90}) translate(${-q/2} ${-q/2})"><rect width="${q+.5}" height="${q+.5}" fill="${c[0]}"/>`+(r()<.22?`<circle cx="${q/2}" cy="${q/2}" r="${q*.36}" fill="${c[1]}"/><circle cx="${q/2}" cy="${q/2}" r="${q*.15}" fill="${c[2]}"/>`:[1,.72,.44].map((m,i)=>`<path d="M0 0H${q*m}A${q*m} ${q*m} 0 0 1 0 ${q*m}Z" fill="${c[i+1]}"/>`).join(''))+'</g>'}}
+  if(s===2){const R=92-g*6,dx=R*Math.sqrt(3),dy=R*1.5; // plastry miodu
+    for(let j=0;j*dy<H+R;j++)for(let i=0;i*dx<W+dx;i++){const X=i*dx+(j%2)*dx/2,Y=j*dy,m=r(),k=[...Array(6)].map((_,a)=>`${(X+R*.93*Math.sin(a*Math.PI/3)).toFixed(1)},${(Y+R*.93*Math.cos(a*Math.PI/3)).toFixed(1)}`).join(' ');
+      o+=m<.5?`<polygon points="${k}" fill="none" stroke="${K[1+Math.floor(X/W*3.99)%4]}" stroke-width="3.5" opacity=".75"/>`:`<polygon points="${k}" fill="${w(K.slice(1))}"/>`}}
+  if(s===3){const n=8+g*2,am=30+r()*60,fa=r()*6,dl=260+r()*360; // fale
+    for(let i=0;i<n;i++){const Y=H*(i+.4)/n;let d=`M0 ${H}`;for(let x=0;x<=W+20;x+=20)d+=`L${x} ${(Y+Math.sin(x/dl*2+fa+i*.55)*am*(.35+i/n)+Math.sin(x/dl*5+i)*am*.18).toFixed(1)}`;o+=`<path d="${d}L${W+20} ${H}Z" fill="${K[(i+1)%5]}" stroke="${K[0]}" stroke-width="5"/>`}}
+  return{W,H,x:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${o}</svg>`}}
+function rysuj(){$('pod').innerHTML=wzor().x;const v=$('pod').firstChild;v.setAttribute('role','img');v.setAttribute('aria-label',`Wzór ${ST[s].toLowerCase()}, kolory ${PAL[p][0].toLowerCase()}`)}
+const pal=()=>$('pal').replaceChildren(...PAL.map(([n,c],i)=>{const b=el('button',{type:'button',title:n,onclick(){p=i;pal();rysuj();$('pal').children[i].focus()}});b.style.setProperty('--c',`linear-gradient(90deg,${c.slice(0,4).map((x,j)=>`${x} ${j*25}% ${j*25+25}%`).join(',')})`);b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',i===p);return b}));
+przyciski($('st'),ST,0,i=>{s=i;rysuj()});przyciski($('fo'),FO.map(x=>x[0]),0,i=>{f=i;rysuj()});pal();
+$('ge').oninput=rysuj;$('los').onclick=()=>{z=Math.floor(Math.random()*1e6);rysuj()};
+$('svg').onclick=()=>zapisz(new Blob([wzor().x],{type:'image/svg+xml'}),'wzor.svg');
+$('png').onclick=()=>{const {W,H,x}=wzor(),i=new Image,u=URL.createObjectURL(new Blob([x],{type:'image/svg+xml'}));i.onload=()=>{const c=el('canvas',{width:3600,height:Math.round(3600*H/W)});c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>zapisz(b,'wzor.png'))};i.src=u};
+rysuj();
+</script>
+<script src="pasek.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Podgląd w Google: projekt z portfolio Oskara Rutkowskiego</title>
+<meta name="description" content="Sprawdza tytuł i opis strony, zanim zobaczy je klient w Google. Działająca wersja pokazowa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--a:#1a6b3c}
+.f{display:grid;gap:18px}.f textarea{font:inherit;font-weight:400;height:112px}
+#g{border:2px solid var(--line);border-radius:12px;padding:24px;font-family:Arial,sans-serif;margin-bottom:28px;overflow-wrap:anywhere}
+#g .u{font-size:14px;color:#4d5156}#g .t{color:#1a0dab;font-size:20px;line-height:1.3;margin:4px 0}#g .o{font-size:14px;line-height:1.58;color:#4d5156;max-width:600px}
+#l{list-style:none;padding:0}#l li{display:grid;grid-template-columns:112px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}#wy{margin-bottom:6px}
+</style>
+</head>
+<body><main>
+<h1>Tak zobaczy Cię klient w Google</h1>
+<p>Wpisz tytuł i opis swojej strony. Narzędzie pokaże podgląd, przytnie za długi tekst i powie, co poprawić.</p>
+<div class="dwa"><div class="f"><label class="p">Adres strony<input id="u" value="example.com/remonty-lazienek"></label>
+<label class="p">Tytuł<input id="t" value="Strona główna | Remonty łazienek Warszawa, wykończenia wnętrz, usługi glazurnicze"></label>
+<label class="p">Opis<textarea id="o">Remonty łazienek w Warszawie. Jedna ekipa robi płytki, hydraulikę i montaż.</textarea></label>
+<label class="p">Czego szuka klient?<input id="k" value="remont łazienki Warszawa"></label></div>
+<div><div id="g" aria-label="Podgląd wyniku"></div><h2 id="wy" role="status"></h2><ul id="l"></ul></div></div>
+<p class="uw">Szerokości są przybliżone, a Google czasem pokazuje własny tekst. Dobry tytuł pomaga w kliknięciach, ale nie gwarantuje pozycji.</p>
+</main>
+<script src="demo.js"></script>
+<script>
+const cx=document.createElement('canvas').getContext('2d'),sz=(t,p)=>{cx.font=p+'px Arial';return cx.measureText(t).width};
+const utnij=(t,p,max)=>{if(sz(t,p)<=max)return t;while(t&&sz(t+' …',p)>max)t=t.slice(0,-1);return t.replace(/\s+\S*$/,'')+' …'};
+const pro=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+// porównuje początki słów, więc „remont łazienki” pasuje do „remonty łazienek”
+const brak=(f,t)=>{const s=pro(t).match(/[a-z0-9]+/g)||[];return f.trim().split(/\s+/).filter(x=>x.length>2&&!s.some(y=>y.slice(0,5)===pro(x).slice(0,5)))};
+console.assert(brak('remont łazienki Warszawa','Remonty łazienek w Warszawie').length===0&&brak('remont kuchni','Remonty łazienek').length===1);
+const domena=u=>u.replace(/^https?:\/\//,'').replace(/\/+$/,'').split('/').join(' › ');
+function rysuj(){const [u,t,o,k]=['u','t','o','k'].map(i=>$(i).value.trim());
+  $('g').replaceChildren(el('div',{className:'u',textContent:domena(u)||'twojastrona.pl'}),el('div',{className:'t',textContent:utnij(t||'Brak tytułu',20,580)}),el('div',{className:'o',textContent:utnij(o||'Google sam wybierze fragment strony.',14,920)}));
+  const bt=brak(k,t),bo=brak(k,o),L=[
+   [!!t&&sz(t,20)<=580,!t?'Dodaj tytuł.':sz(t,20)<=580?'Tytuł mieści się w całości.':'Tytuł jest za długi i zostanie ucięty.'],
+   [!/^(strona główna|home|witamy)/i.test(t),/^(strona główna|home|witamy)/i.test(t)?'Zacznij od usługi. „Strona główna” nic klientowi nie mówi.':'Tytuł zaczyna się od konkretu.'],
+   [!!k&&!bt.length,!k?'Wpisz, czego szuka klient.':bt.length?`W tytule brakuje: ${bt.join(', ')}.`:'Tytuł zawiera słowa klienta.'],
+   [o.length>=70&&sz(o,14)<=920,!o?'Dodaj opis.':o.length<70?'Opis jest krótki. Dodaj powód, żeby kliknąć.':sz(o,14)>920?'Opis jest za długi i zostanie ucięty.':'Opis ma dobrą długość.'],
+   [!!k&&!!o&&!bo.length,!k?'Bez frazy nie sprawdzę opisu.':bo.length?`W opisie brakuje: ${bo.join(', ')}.`:'Opis zawiera słowa klienta.'],
+   [/\d|zadzwoń|sprawdź|umów|zamów|zobacz|wycen/i.test(o),/\d|zadzwoń|sprawdź|umów|zamów|zobacz|wycen/i.test(o)?'Opis zachęca do działania.':'Dodaj zachętę, np. „Umów bezpłatną wycenę”.']];
+  const n=L.filter(x=>!x[0]).length;$('wy').textContent=n?lm(n,'rzecz','rzeczy','rzeczy')+' do poprawy':'Gotowe do publikacji';
+  $('l').replaceChildren(...L.sort((a,b)=>a[0]-b[0]).map(([d,x])=>el('li',{},el('span',{className:d?'ok':'zle',textContent:d?'Dobrze':'Do poprawy'}),x)))}
+document.querySelectorAll('input,textarea').forEach(i=>i.oninput=rysuj);rysuj();
+</script>
+<script src="pasek.js"></script>
+</body>
+</html>

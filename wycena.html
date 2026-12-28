@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalkulator szafy na wymiar: projekt z portfolio Oskara Rutkowskiego</title>
+<meta name="description" content="Klient ustawia wymiary, widzi rysunek i cenę. Działająca wersja pokazowa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--a:#7a3f1d}
+.pole{display:grid;gap:22px}.pole output{float:right;font-weight:700}
+.dwa{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+#rys{background:var(--mist);border-radius:12px;width:100%;height:auto;display:block}
+.sw{display:flex;gap:10px}.sw button{width:48px;height:48px;border-radius:6px;border:2px solid #0003;cursor:pointer;background:var(--c)}.sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+#suma{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin:24px 0 8px}#suma b{font-size:clamp(40px,5vw,62px);line-height:1;letter-spacing:-.02em}
+</style>
+</head>
+<body><main>
+<h1>Szafa na wymiar z ceną od ręki</h1>
+<p>Klient ustawia wymiary i od razu widzi rysunek oraz cenę. Do Ciebie trafia gotowe zapytanie, bez pięciu telefonów.</p>
+<div class="dwa"><div class="pole nie">
+<div><label for="w">Szerokość <output id="ow"></output></label><input type="range" id="w" min="100" max="320" step="5" value="240"></div>
+<div><label for="h">Wysokość <output id="oh"></output></label><input type="range" id="h" min="200" max="280" step="5" value="250"></div>
+<div><label for="s">Szuflady <output id="os"></output></label><input type="range" id="s" min="0" max="5" value="3"></div>
+<div><label for="p">Półki <output id="op"></output></label><input type="range" id="p" min="0" max="10" value="5"></div>
+<div class="p"><b>Drzwi</b><div class="r" id="drzwi"></div></div>
+<div class="p"><b>Kolor frontów</b><div class="sw" id="kol"></div></div>
+</div><div class="wynik">
+<svg id="rys" viewBox="-20 0 440 330" role="img"></svg>
+<div id="suma"><b id="cena"></b><button class="btn nie" onclick="print()">Drukuj wycenę</button></div>
+<div class="scroll"><table id="t"></table></div>
+</div></div>
+<p class="uw">Stawki są przykładowe. W prawdziwym wdrożeniu wpisujesz własne ceny materiałów i robocizny.</p>
+</main>
+<script src="demo.js"></script>
+<script>
+const DRZWI=[['Bez drzwi',0],['Uchylne',240],['Przesuwne',310]],KOL=[['Biały','#f7f7f4'],['Dąb','#c99a5f'],['Orzech','#7b4b2c'],['Grafit','#43474f'],['Szałwia','#93a58c']];
+let dr=1,ko=1;
+function koszt(w,h,s,p,d){const m=w*h/1e4;const k=[['Korpus '+m.toFixed(1).replace('.',',')+' m²',Math.round(m*390)]];
+  if(d)k.push(['Drzwi: '+DRZWI[d][0].toLowerCase(),Math.round(m*DRZWI[d][1])]);if(s)k.push([lm(s,'szuflada','szuflady','szuflad'),s*145]);if(p)k.push([lm(p,'półka','półki','półek'),p*48]);
+  k.push(['Montaż',Math.round(k.reduce((a,x)=>a+x[1],0)*.12)]);return k}
+console.assert(koszt(200,250,2,3,0).reduce((a,x)=>a+x[1],0)===Math.round((1950+290+144)*.12)+1950+290+144);
+function rysuj(){
+  const w=+$('w').value,h=+$('h').value,s=+$('s').value,p=+$('p').value,c=KOL[ko][1];
+  $('ow').textContent=w+' cm';$('oh').textContent=h+' cm';$('os').textContent=s;$('op').textContent=p;
+  const X=40+(320-w)/2,Y=300-h,n=Math.max(2,Math.round(w/80)),m=w/n;let g='';
+  g+=`<rect x="-20" y="300" width="440" height="30" fill="#d9dee6"/><rect x="${X}" y="${Y}" width="${w}" height="${h}" fill="#fff" stroke="#17181c" stroke-width="2.5"/>`;
+  // wnętrze: szuflady w pierwszym module, półki w środkowych, drążek w ostatnim
+  for(let i=1;i<n;i++)g+=`<path d="M${X+i*m} ${Y}V300" stroke="#17181c" stroke-width="2"/>`;
+  for(let i=0;i<s;i++)g+=`<rect x="${X+3}" y="${300-(i+1)*24}" width="${m-6}" height="21" fill="${c}" stroke="#17181c" stroke-width="1.3"/><path d="M${X+m/2-8} ${300-i*24-14}h16" stroke="#17181c" stroke-width="2"/>`;
+  const mod=n>2?n-2:1,ile=Array.from({length:mod},(_,i)=>Math.floor(p/mod)+(i<p%mod?1:0));
+  ile.forEach((q,i)=>{const k=n>2?i+1:0,dol=k===0?300-s*24:300;for(let j=1;j<=q;j++)g+=`<path d="M${X+k*m} ${Y+(dol-Y)*j/(q+1)}h${m}" stroke="#17181c" stroke-width="3"/>`});
+  const o=X+(n-1)*m;g+=`<path d="M${o+3} ${Y+26}h${m-6}" stroke="#17181c" stroke-width="3"/>`;
+  for(let i=0;i<4;i++){const x=o+m*(.2+i*.2);g+=`<path d="M${x} ${Y+26}v8l-${m*.09} 9v${62+i%2*14}h${m*.18}v-${62+i%2*14}l-${m*.09}-9" fill="${['#2867e0','#ffd23f','#d9573f','#5b9a7f'][i]}" stroke="#17181c" stroke-width="1.2" stroke-linejoin="round"/>`}
+  if(dr===1)for(let i=0;i<n;i++){const l=i<n-1,a=X+i*m,q=m*.34;g+=l?`<path d="M${a} ${Y}l-${q} 9V${309}L${a} 300Z" fill="${c}" stroke="#17181c" stroke-width="2" stroke-linejoin="round"/>`:`<path d="M${a+m} ${Y}l${q} 9V${309}L${a+m} 300Z" fill="${c}" stroke="#17181c" stroke-width="2" stroke-linejoin="round"/>`}
+  if(dr===2){const q=w*.36;g+=`<rect x="${X}" y="${Y}" width="${q}" height="${h}" fill="${c}" stroke="#17181c" stroke-width="2.5"/><path d="M${X+q-9} ${Y+h*.42}v${h*.16}" stroke="#17181c" stroke-width="3"/><rect x="${X-1}" y="${Y-5}" width="${w+2}" height="6" fill="#17181c"/>`}
+  g+=`<text x="${X+w/2}" y="322" text-anchor="middle" font-size="13" font-weight="700" font-family="Gabarito">${w} cm</text><text transform="translate(${X+w+(dr===1?m*.34:0)+14} ${Y+h/2}) rotate(90)" text-anchor="middle" font-size="13" font-weight="700" font-family="Gabarito">${h} cm</text>`;
+  $('rys').innerHTML=g;$('rys').setAttribute('aria-label',`Szafa ${w} na ${h} cm, drzwi: ${DRZWI[dr][0]}`);
+  const k=koszt(w,h,s,p,dr);$('cena').textContent=zl(k.reduce((a,x)=>a+x[1],0));
+  $('t').replaceChildren(...k.map(([a,b])=>el('tr',{},el('td',{textContent:a}),el('td',{className:'l',textContent:zl(b)}))))}
+przyciski($('drzwi'),DRZWI.map(x=>x[0]),dr,i=>{dr=i;rysuj()});
+const kolor=()=>$('kol').replaceChildren(...KOL.map(([n,c],i)=>{const b=el('button',{type:'button',title:n,onclick(){ko=i;kolor();rysuj();$('kol').children[i].focus()}});b.style.setProperty('--c',c);b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',i===ko);return b}));
+kolor();document.querySelectorAll('input').forEach(i=>i.oninput=rysuj);rysuj();
+</script>
+<script src="pasek.js"></script>
+</body>
+</html>

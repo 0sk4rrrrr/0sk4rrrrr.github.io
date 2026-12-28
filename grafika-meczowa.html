@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grafika meczowa: projekt z portfolio Oskara Rutkowskiego</title>
+<meta name="description" content="Wpisujesz wynik i pobierasz gotową grafikę na Instagram. Działająca wersja pokazowa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23ffd23f' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+:root{--a:#b3171f}
+.dwa{grid-template-columns:minmax(0,1fr) minmax(0,520px)}
+canvas{width:100%;height:auto;display:block;border-radius:8px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:20px}.f .c{grid-column:1/-1}
+</style>
+</head>
+<body><main>
+<h1>Grafika po meczu w pół minuty</h1>
+<p>Trener wpisuje wynik w telefonie i pobiera obrazek w barwach klubu. Bez Canvy i bez grafika na dyżurze.</p>
+<div class="dwa"><form class="f" onsubmit="return false">
+<div class="p c"><b>Rodzaj</b><div class="r" id="typ"></div></div>
+<label class="p">Gospodarze<input id="g" value="Orły Przykładowo" maxlength="28"></label><label class="p">Goście<input id="q" value="Wzór Testowice" maxlength="28"></label>
+<label class="p" id="lwg">Gole gospodarzy<input id="wg" type="number" min="0" max="99" value="3"></label><label class="p" id="lwq">Gole gości<input id="wq" type="number" min="0" max="99" value="1"></label>
+<label class="p">Barwy gospodarzy<input id="k1" type="color" value="#b3171f"></label><label class="p">Barwy gości<input id="k2" type="color" value="#12305e"></label>
+<label class="p">Kiedy<input id="kiedy" value="sobota, 16:00" maxlength="30"></label><label class="p">Gdzie<input id="gdzie" value="Stadion Miejski" maxlength="30"></label>
+<div class="c"><button class="btn" id="pob" type="button">Pobierz obrazek PNG</button></div>
+</form><canvas class="wynik" id="c" width="1080" height="1350" role="img"></canvas></div>
+<p class="uw">Kluby są wymyślone. Obrazek ma 1080 na 1350 pikseli, czyli format posta na Instagramie.</p>
+</main>
+<script src="demo.js"></script>
+<script>
+let typ=0;const c=$('c'),x=c.getContext('2d');
+const jasny=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.3};
+const na=h=>jasny(h)?'#17181c':'#ffffff';
+console.assert(na('#ffffff')==='#17181c'&&na('#12305e')==='#ffffff');
+const tekst=(t,X,Y,max,roz,kol,al='left',waga=900)=>{do x.font=`${waga} ${roz}px Gabarito`;while(x.measureText(t).width>max&&(roz-=2)>18);x.fillStyle=kol;x.textAlign=al;x.fillText(t,X,Y);return roz};
+const inic=t=>t.trim().split(/\s+/).map(s=>s[0]||'').join('').slice(0,2).toUpperCase()||'?';
+function herb(X,Y,s,k,t){x.save();x.translate(X,Y);x.beginPath();x.moveTo(-s,-s);x.lineTo(s,-s);x.lineTo(s,s*.2);x.quadraticCurveTo(s,s*.95,0,s*1.35);x.quadraticCurveTo(-s,s*.95,-s,s*.2);x.closePath();x.fillStyle=k;x.fill();x.strokeStyle=na(k);x.lineWidth=10;x.lineJoin='round';x.stroke();x.restore();x.textBaseline='middle';tekst(t,X,Y+s*.08,s*1.5,s*1.05,na(k),'center');x.textBaseline='alphabetic'}
+function rysuj(){
+  const a=$('k1').value,b=$('k2').value,g=$('g').value||'Gospodarze',q=$('q').value||'Goście';
+  x.fillStyle=a;x.fillRect(0,0,1080,1350);
+  x.fillStyle=b;x.beginPath();x.moveTo(1080,470);x.lineTo(1080,1350);x.lineTo(0,1350);x.lineTo(0,830);x.fill();
+  // pasy jak na koszulce
+  x.save();x.globalAlpha=.09;x.fillStyle=na(a);x.beginPath();x.moveTo(0,0);x.lineTo(1080,0);x.lineTo(1080,470);x.lineTo(0,830);x.clip();for(let i=0;i<12;i+=2)x.fillRect(i*98,0,98,1350);x.restore();
+  herb(150,180,88,a,inic(g));tekst(g.toUpperCase(),280,215,740,92,na(a));
+  herb(930,1105,88,b,inic(q));tekst(q.toUpperCase(),800,1165,740,92,na(b),'right');
+  x.save();x.translate(540,650);x.rotate(-Math.atan2(360,1080));x.textBaseline='middle';
+  if(typ){x.fillStyle='#ffd23f';x.fillRect(-640,-95,1280,190);tekst($('kiedy').value.toUpperCase(),0,8,960,130,'#17181c','center')}
+  else{x.fillStyle='#fff';x.fillRect(-640,-160,1280,320);tekst(`${$('wg').value||0}:${$('wq').value||0}`,0,22,900,380,'#17181c','center')}
+  x.restore();x.textBaseline='alphabetic';
+  tekst(typ?$('gdzie').value:`${$('kiedy').value}, ${$('gdzie').value}`,60,1290,960,42,na(b),'left',700);
+  c.setAttribute('aria-label',typ?`Zapowiedź: ${g} kontra ${q}, ${$('kiedy').value}`:`Wynik: ${g} ${$('wg').value}:${$('wq').value} ${q}`)}
+przyciski($('typ'),['Wynik','Zapowiedź'],0,i=>{typ=i;$('lwg').hidden=$('lwq').hidden=!!i;rysuj()});
+document.querySelectorAll('input').forEach(i=>i.oninput=rysuj);
+$('pob').onclick=()=>c.toBlob(b=>zapisz(b,typ?'zapowiedz.png':'wynik.png'));
+Promise.all([document.fonts.load('900 40px Gabarito','Aż'),document.fonts.load('700 40px Gabarito','Aż')]).then(rysuj,rysuj);
+</script>
+<script src="pasek.js"></script>
+</body>
+</html>
