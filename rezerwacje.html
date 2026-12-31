@@ -38,12 +38,12 @@ const godziny=d=>d.getDay()===0?null:d.getDay()===6?[540,780]:[540,1020]; // pn-
 const zajete=d=>{const s=d.getDate()*7+d.getMonth()*3;return[[570+s%4*30,60],[690+s%3*30,45],[840+s%5*15,90]]};
 const moje=[];
 function wolne(d,czas,teraz=new Date()){
-  const g=godziny(d);if(!g)return[];
+  const g=godziny(d);if(!g||['1-1','1-6','5-1','5-3','8-15','11-1','11-11','12-24','12-25','12-26'].includes(`${d.getMonth()+1}-${d.getDate()}`))return[];
   const z=[...zajete(d),...moje.filter(m=>m.d===iso(d)).map(m=>[m.s,m.czas])],o=[];
   for(let s=g[0];s+czas<=g[1];s+=15)if(!z.some(([a,c])=>s<a+c&&a<s+czas)&&(iso(d)!==iso(teraz)||s>teraz.getHours()*60+teraz.getMinutes()))o.push(s);
   return o}
 console.assert(wolne(new Date(2027,0,3),30).length===0&&wolne(new Date(2027,0,4),60).every(s=>s>=540&&s+60<=1020&&!zajete(new Date(2027,0,4)).some(([a,c])=>s<a+c&&a<s+60)));
-let u=1,d=[...Array(8)].map((_,i)=>dni(i+1)).find(godziny);
+let u=1,d=[...Array(8)].map((_,i)=>dni(i+1)).find(x=>wolne(x,45).length);
 $('us').append(...US.map(([n,c,z],i)=>el('label',{},el('input',{type:'radio',name:'u',checked:i===u,onchange(){u=i;rysuj()}}),n,el('b',{textContent:zl(z)}),el('small',{textContent:c+' minut'}))));
 function rysuj(){
   $('dni').replaceChildren(...[...Array(14)].map((_,i)=>{const x=dni(i),n=wolne(x,US[u][1]).length;

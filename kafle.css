@@ -1,0 +1,116 @@
+/* lista projektów: 6 działających kafli i 10 kart */
+.bib{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.bib li[hidden]{display:none}
+/* karty zawsze zaczynają nowy rząd, a samotny ostatni kafel zajmuje całą szerokość */
+.bib>:nth-child(1 of .karta:not([hidden])){grid-column-start:1}
+.bib>.kafel:nth-child(odd of .kafel:not([hidden])):nth-last-child(1 of .kafel:not([hidden])){grid-column:1/-1}
+.bib>.kafel:nth-child(odd of .kafel:not([hidden])):nth-last-child(1 of .kafel:not([hidden])) .scena>*{width:100%;max-width:600px;margin-inline:auto}
+
+.kafel{display:flex;flex-direction:column;border:3px solid var(--ink);border-radius:16px;background:#fff;overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.kafel:hover,.kafel:focus-within{box-shadow:10px 10px 0 var(--ink)}
+.glowa{padding:20px 24px 16px;border-bottom:3px solid var(--ink)}
+.glowa h3{font-size:28px}
+.glowa p{color:var(--soft);font-size:17px;line-height:1.45;margin-top:4px}
+.tip{display:block;color:var(--ink);font-weight:700}
+.scena{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px;background:var(--mist)}
+.scena>img{width:100%;height:auto}
+.scena svg{display:block;width:100%;height:auto;font-family:inherit}
+.kafel .akcje{padding:16px 24px 20px;border-top:3px solid var(--ink)}
+
+.akcje{display:flex;flex-wrap:wrap;gap:10px}
+.probuj,.chce{display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;line-height:1.2;padding:12px 16px;border-radius:8px;border:2px solid var(--ink);text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
+.probuj{background:var(--ink);color:#fff}
+.probuj:hover{background:var(--glaze);border-color:var(--glaze)}
+.chce{background:#fff;color:var(--ink)}
+.chce:hover{background:var(--sun)}
+
+/* sterowanie wewnątrz kafli */
+.rzad{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.scena button{font:700 15px/1.2 "Gabarito","Segoe UI",sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px 12px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.scena button:hover{background:var(--sun)}
+.scena button:active{transform:scale(.95)}
+.scena button[aria-pressed=true]{background:var(--ink);color:#fff}
+.scena .kolor{width:38px;height:38px;padding:0;border-radius:50%;background:var(--c)}
+.scena .kolor:hover{background:var(--c);transform:scale(1.1)}
+.scena .kolor[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.kolory,.barwy{padding:6px;gap:16px}
+.wynik{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;min-height:66px}
+.wynik strong{font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.wynik span{font-size:16px;color:var(--soft)}
+
+.k-dostawa .scena{background:#dfe4e0}
+.mapa{cursor:crosshair;border:2px solid var(--ink);border-radius:10px;touch-action:manipulation}
+.mapa .pinezka{transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+
+.k-rezerwacje .scena{background:var(--glaze)}
+.k-rezerwacje .scena button{border-color:#fff}
+.k-rezerwacje .dni button{background:transparent;color:#fff;flex:1;white-space:nowrap;padding-inline:4px}
+.k-rezerwacje .dni button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.godziny{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(58px,1fr);gap:10px;flex:1}
+.uslugi{display:grid;gap:8px}
+.scena .uslugi button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:13px 14px}
+.k-rezerwacje .uslugi button{background:transparent;color:#fff}
+.k-rezerwacje .uslugi button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.scena .godziny button{font-size:22px}
+.scena .godziny button[aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.k-rezerwacje .scena .wynik button{font-size:14px;padding:8px 12px;border-color:var(--ink)}
+
+.k-sprzedaz .scena{background:var(--sun)}
+.slupki{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;height:290px}
+.scena .slupki button{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;border:0;background:none;padding:0;transform:none}
+.slupki button i{display:block;width:100%;background:var(--ink);border-radius:6px 6px 2px 2px;height:var(--h);transform-origin:bottom;transition:background .2s,transform .7s cubic-bezier(.2,1.1,.3,1)}
+.slupki button b{width:100%;text-align:center}
+.slupki button:hover i{background:#4b505b}
+.slupki button[aria-pressed=true] i{background:var(--glaze)}
+.scena .slupki button:hover,.scena .slupki button[aria-pressed=true]{background:none;color:var(--ink)}
+.czeka .slupki i{transform:scaleY(.04)}
+
+.suwaki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+.suwaki label{display:block;font-weight:700;font-size:15px}
+.suwaki input{display:block;width:100%;margin:6px 0 0;accent-color:var(--ink)}
+
+.plakat{border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.plakat text{font-weight:800;text-anchor:middle}
+.stery{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.scena .rzad button.licz{width:42px;height:42px;padding:0;font-size:22px}
+.druzyna{font-weight:700;font-size:16px}
+
+.sciana{border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.sciana rect.t{transition:fill .45s}
+
+/* karty pozostałych projektów */
+.karta{display:flex;gap:18px;border:2px solid var(--line);border-radius:14px;padding:16px;transition:border-color .2s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.karta:hover,.karta:focus-within{border-color:var(--ink)}
+.foto{flex:0 0 160px;align-self:flex-start;aspect-ratio:5/4;overflow:hidden;border:1px solid var(--line);border-radius:8px}
+.foto{overflow:hidden}
+.foto svg{display:block;overflow:visible;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.karta:hover .foto svg{transform:scale(1.08)}
+.karta{align-self:stretch}
+.karta>div{display:flex;flex-direction:column;flex:1;min-width:0}
+.karta h3{font-size:22px}
+.karta p{font-size:16px;line-height:1.4;color:var(--soft);margin:4px 0 12px}
+.karta .akcje{margin-top:auto}
+.karta .probuj,.karta .chce{font-size:15px;padding:10px 12px}
+
+#wybor{display:inline-block;margin-top:18px;padding:10px 16px;background:var(--ink);color:#fff;border-radius:8px;font-weight:700}
+#wybor[hidden]{display:none}
+
+/* wejście kafli przy przewijaniu */
+.bib li.czeka{transform:translateY(28px)}
+@media(prefers-reduced-motion:reduce){.bib *,.bib li{transition:none!important}.bib li.czeka{transform:none}}
+
+.adresy,.uklady{display:grid;grid-template-columns:repeat(2,1fr)}
+.uklady{grid-template-columns:repeat(3,1fr)}
+.legenda{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:15px;font-weight:700}
+.legenda span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid var(--c);margin-right:6px}
+@media(max-width:1100px){.karta{flex-direction:column}.foto{flex:none;width:100%;aspect-ratio:2/1}.foto svg{object-fit:cover}}
+@media(max-width:900px){
+.bib{grid-template-columns:minmax(0,1fr);gap:20px}
+.glowa,.kafel .akcje{padding-inline:16px}
+.scena{padding:14px}
+.akcje a{flex:1 1 auto}
+.scena .godziny button{padding-block:16px}
+}
+@media(max-width:420px){.scena .godziny button{font-size:17px;padding-inline:0}.godziny{gap:6px}.k-rezerwacje .dni button{font-size:13px}.dni{gap:5px}
+.kolory,.barwy{gap:11px;padding-inline:4px}.scena .kolor{width:32px;height:32px}.barwy .druzyna{flex-basis:100%}
+.scena .uklady button{font-size:14px;padding-inline:2px}.scena .adresy button{font-size:14px;padding-inline:4px}.suwaki{grid-template-columns:1fr}.slupki{gap:6px}}

@@ -15,6 +15,7 @@ input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:2px solid #17181c
 button{font:inherit;font-weight:700;padding:12px 20px;border:0;border-radius:6px;background:#17181c;color:#fff;cursor:pointer}
 button:hover{background:#34363d}button:disabled{opacity:.55}
 :focus-visible{outline:3px solid #2867e0;outline-offset:2px}
+@media(max-width:360px){form{flex-wrap:wrap}form input{flex-basis:100%}form button{width:100%}}
 .try{padding:0 16px 12px;display:flex;gap:2px 16px;flex-wrap:wrap}
 .try button{background:none;color:#17181c;padding:4px 0;font-weight:400;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9aa0ab}
 .try button:hover{text-decoration-color:#17181c}
@@ -43,7 +44,7 @@ const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0
 const strefa=d=>STREFY.find(s=>d<=s.km);
 console.assert(strefa(2).cena===0&&strefa(5).cena===8&&strefa(9.9).cena===15&&!strefa(10.1)&&Math.abs(km([52,21],[53,21])-111.2)<.2);
 const $=i=>document.getElementById(i),out=$('out'),q=$('q'),b=$('b'),spokoj=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let map,trasa,pin,kola=[],klatka;
+let map,trasa,pin,kola=[],klatka,klik=false;
 if(window.L){
   map=L.map('map',{scrollWheelZoom:false,zoomSnap:.25}).setView(LOKAL,10.5);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:18}).addTo(map);
@@ -56,7 +57,7 @@ function rysuj(p,s){
   if(!map)return;
   cancelAnimationFrame(klatka);pin&&pin.remove();
   kola.forEach(k=>k.setStyle(k.s===s?{weight:4,opacity:1,fillOpacity:.22}:{weight:2,opacity:.45,fillOpacity:.04}));
-  map.fitBounds(L.latLngBounds([LOKAL,p]).pad(.45),{animate:false,maxZoom:13});
+  if(!klik)map.fitBounds(L.latLng(LOKAL).toBounds((s?s.km:10)*2000).extend(p),{animate:false,padding:[12,12]});
   const kropka=()=>{pin=L.circleMarker(p,{radius:9,weight:4,color:'#fff',fillColor:s?s.kolor:'#b3261e',fillOpacity:1}).addTo(map)};
   if(spokoj){trasa.setLatLngs([LOKAL,p]);return kropka()}
   const t0=performance.now();
@@ -85,6 +86,8 @@ async function sprawdz(){
   finally{b.disabled=false}
 }
 $('f').onsubmit=e=>{e.preventDefault();sprawdz()};
+// klik w mapę liczy dostawę w to miejsce, bez przesuwania widoku
+map&&map.on('click',e=>{q.value='';document.querySelectorAll('.try button').forEach(x=>x.setAttribute('aria-pressed','false'));klik=true;wynik([e.latlng.lat,e.latlng.lng]);klik=false});
 $('try').append(...Object.keys(PRZYKLADY).map(t=>Object.assign(document.createElement('button'),{type:'button',textContent:t,onclick(){q.value=t;sprawdz()}})));
 q.value='Grochowska 200';sprawdz();
 </script>
