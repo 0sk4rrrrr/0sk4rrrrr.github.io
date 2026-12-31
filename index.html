@@ -226,8 +226,12 @@ ANNA NOWAK; 600100300; anna@example.com</textarea></div>
 <div><label class="t" for="opis">Opisz to w dwóch zdaniach</label>
 <textarea id="opis" placeholder="Np. zamówienia przychodzą mailem i codziennie przepisujemy je do Excela."></textarea>
 <div id="msg" aria-label="Gotowa wiadomość"></div>
-<div class="go"><button class="btn">Skopiuj wiadomość</button><a class="btn line" id="useme" href="https://useme.com/pl/roles/contractor/oskar-rutkowski,745052/">Mój profil na Useme</a></div>
-<p id="stan" role="status"></p></div>
+<label class="t" for="kontakt-zwrotny">Twój e-mail lub telefon</label>
+<input id="kontakt-zwrotny" autocomplete="email" maxlength="80" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--ink);background:none">
+<input id="botcheck" type="checkbox" tabindex="-1" aria-hidden="true" hidden>
+<div class="go"><button class="btn" id="wyslij">Wyślij do mnie</button><button class="btn line" id="kopiuj" type="button">Skopiuj wiadomość</button><a class="btn line" id="useme" href="https://useme.com/pl/roles/contractor/oskar-rutkowski,745052/">Mój profil na Useme</a></div>
+<p id="stan" role="status"></p>
+<p class="own">Wysłaną wiadomość i kontakt przekazuje do mojej poczty usługa Web3Forms.</p></div>
 </form></div></section>
 </main>
 <footer><div class="w"><b>Oskar Rutkowski</b><span>Strony, automatyzacje i dane dla małych firm</span><span>Mapy © OpenStreetMap</span></div></footer>
@@ -289,12 +293,22 @@ const wybrany=bib.find(l=>l.dataset.id===PAR.get('projekt'))?.querySelector('h3'
 const CENY=[['Poprawki na istniejącej stronie','250','np. błędy, szybkość, nowe treści'],['Jedna strona z ofertą i formularzem','800','zwykle 10 do 14 dni'],['Strona firmy lub sklep z podstronami','2800','zwykle około 30 dni, w etapach'],['Automatyzacja jednego zadania','500','np. przypomnienia, raport, przepisywanie danych'],['CRM lub połączenie kilku systemów','1500','pierwszy etap zwykle 14 dni'],['Lista lub tabela do uporządkowania','350','zwykle około 7 dni']];
 $('opcje').append(...CENY.map(([n,c,o],i)=>el('label',{className:'opt'},el('input',{type:'radio',name:'co',value:i,checked:i===3}),n,el('b',{textContent:`od ${c} zł`}),el('small',{textContent:o}))));
 const tresc=()=>{const [n]=CENY[document.querySelector('[name=co]:checked').value],o=$('opis').value.trim();return`Cześć Oskar, piszę ze strony z portfolio.${wybrany?`\nPodoba mi się projekt: ${wybrany}.`:''}\nChodzi o: ${n[0].toLowerCase()+n.slice(1)}.\n${o||'Opis: (napisz tu dwa zdania)'}\nProszę o wycenę i termin.`.replace('cRM','CRM')};
-const odswiez=()=>{$('msg').textContent=tresc();$('stan').textContent=''};
+const odswiez=()=>{$('msg').textContent=tresc();$('stan').textContent='';$('wyslij').disabled=false};
 $('zap').oninput=odswiez;odswiez();
-$('zap').onsubmit=async e=>{e.preventDefault();
-  if(!$('opis').value.trim()){$('stan').textContent='Najpierw opisz zadanie w polu powyżej.';return $('opis').focus()}
+const KLUCZ='b0987eb8-3d74-4722-adb8-ca138e92a1ac';
+const brakOpisu=()=>{if($('opis').value.trim())return false;$('stan').textContent='Najpierw opisz zadanie w polu powyżej.';$('opis').focus();return true};
+$('kopiuj').onclick=async()=>{if(brakOpisu())return;
   try{await navigator.clipboard.writeText(tresc());$('stan').textContent='Skopiowane. Wklej wiadomość na Useme.'}
   catch{getSelection().selectAllChildren($('msg'));$('stan').textContent='Tekst jest zaznaczony. Skopiuj go skrótem Ctrl+C.'}};
+$('zap').onsubmit=async e=>{e.preventDefault();if(brakOpisu())return;
+  const k=$('kontakt-zwrotny').value.trim(),jestMail=/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(k);
+  if(!jestMail&&k.replace(/\D/g,'').length<9){$('stan').textContent='Podaj e-mail lub telefon, żebym mógł odpisać.';return $('kontakt-zwrotny').focus()}
+  $('wyslij').disabled=true;$('stan').textContent='Wysyłam…';
+  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({access_key:KLUCZ,subject:'Zapytanie ze strony portfolio',from_name:'Portfolio',botcheck:$('botcheck').checked,kontakt:k,...(jestMail&&{email:k}),message:tresc()})});
+    if(!(await r.json()).success)throw 0;
+    $('stan').textContent='Wysłane. Odpiszę na podany kontakt.'}
+  catch{$('wyslij').disabled=false;$('stan').textContent='Nie udało się wysłać. Skopiuj wiadomość i wyślij ją przez Useme.'}};
 </script>
 </body>
 </html>
